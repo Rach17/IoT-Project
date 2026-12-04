@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
+
+- Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
+- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured.
+- Everything is in English, including identifiers, docs, report and slides.
+
+## Current state
+
+Design is settled, but there is no code yet. No build, lint or test command exists yet. When one is added, record it below with the exact command, including how to run a single test.
+
+## Agreed stack (not yet implemented)
+
+- Python 3.12 managed by **uv**, with **ruff** for linting and **pytest** for tests.
+- One `docker-compose.yml` at the root, with Compose **profiles** so only one backend runs at a time. ThingsBoard needs ~2–3 GB and the dev machine has 15 GB.
+- Backends: **ThingsBoard CE** 4.x; **Custom**: FastAPI + PostgreSQL 17 + a static web dashboard over WebSocket; **TIG**: Mosquitto 2 → Telegraf → InfluxDB 2.7 → Grafana OSS. Pin every image version.
+- Protocols: MQTT (QoS 0 and 1) and HTTP (keep-alive and new connection per request). No TLS.
+- Network emulation (Pumba or `tc netem`) applies the Network Profiles: ideal, 4G (~50 ms ±10, 0.5 % loss) and degraded (~200 ms, 5 % loss).
+- Bandwidth comes from a tcpdump sidecar (`nicolaka/netshoot`) producing a pcap; resource use comes from `docker stats` sampling.
+
+## Planned layout
+
+```
+simulator/            sensor profiles, scenario engine, CLI, per-backend adapters
+scenarios/            YAML scenarios (nominal, turbidity spike, thermal drift + acidification)
+backends/custom/      FastAPI app, DB schema, web dashboard
+backends/thingsboard/ exported rule chains and dashboards, provisioning script
+backends/tig/         Telegraf, InfluxDB and Grafana provisioning config
+bench/                latency client, pcap analysis, docker-stats sampler, SVG charts
+docs/adr/  docs/diagrams/ (D2 sources rendered to SVG)
+report/               Typst: main.typ + one file per chapter
+slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams/
+```
+
+## Contracts every component must respect
+
+- Canonical Telemetry Message (adapters convert it per backend, e.g. ThingsBoard's `{"ts", "values"}`):
+  `{"station_id": "st-01", "seq": 1234, "ts": <epoch ms UTC, real time>, "temperature": °C, "ph": pH, "turbidity": NTU}`
+- `ts` is always wall-clock time, even when a scenario is accelerated. Trend Alarm slope thresholds are divided by the acceleration factor. Measurement runs use no acceleration.
+- Severity thresholds (configurable at runtime, identical in every backend):
+
+  | Parameter | Compliant | Warning | Critical |
+  |---|---|---|---|
+  | Temperature (°C) | 15–25 | 10–15 or 25–30 | <10 or >30 |
+  | pH | 6.5–8.5 | 6.0–6.5 or 8.5–9.0 | <6.0 or >9.0 |
+  | Turbidity (NTU) | <5 | 5–50 | >50 |
+
+- Trend Alarms (physical rates over a 15 min sliding window): temperature >2 °C/h, pH >0.5/h, turbidity >20 NTU/h. Severity is always Warning.
+- Alarm lifecycle: at most one active Threshold Alarm and one active Trend Alarm per (Station, Parameter). A Threshold Alarm's severity moves up and down within the same alarm, and it clears automatically when the parameter returns to Compliant.
+- The Custom backend must broadcast stored readings over WebSocket, because latency is measured through that broadcast (ADR 0002).
+
+## Experiment protocol
+
+Each run sends 300 messages at 5 msg/s from 1 station with the nominal scenario, repeated 3 times, across 3 backends × protocol variants × 3 Network Profiles. Report latency (p50/p95/p99/max), loss (gaps in `seq`), bytes per message and backend CPU/RAM. The load test (1, 10, 50 stations) runs on the ideal profile with MQTT QoS 1 and HTTP keep-alive only.
+
+## Team split
+
+P1 simulator and network emulation · P2 ThingsBoard · P3 Custom backend · P4 Custom dashboard and TIG · P5 bench, report and slides integration. Schedule: D1 contracts and Compose skeleton, D2–D3 build (integration freeze end of D3), D4 measurement campaign and screenshots, D5 report, slides and rehearsal. Work goes on feature branches with PRs reviewed by one other person; `main` must always come up with `docker compose up`.
