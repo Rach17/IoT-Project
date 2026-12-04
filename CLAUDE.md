@@ -12,7 +12,19 @@ University IoT module project (5 people, 5 days): simulated water-quality sensor
 
 ## Current state
 
-Design is settled, but there is no code yet. No build, lint or test command exists yet. When one is added, record it below with the exact command, including how to run a single test.
+Design is settled. The uv workspace exists; components are still stubs. Record every new command below with its exact form.
+
+## Commands
+
+- `uv sync`: install every workspace member and the dev tools into `.venv` (Python 3.12, fetched by uv).
+- `uv run ruff check` and `uv run ruff format --check`: lint and format check (`uv run ruff format` to fix).
+- `uv run pytest`: unit tests (integration tests are skipped by default).
+- `uv run pytest tests/simulator/test_smoke.py::test_package_imports`: a single test.
+- `uv run pytest -m integration`: integration tests, which need the Docker services running.
+
+## Workspace
+
+uv workspace: members `contracts/` (shared contract, depended on by all others), `simulator/`, `backends/custom/` (package `custom_backend`) and `bench/`, each with code in `src/<module>/`. All tests live in the root `tests/<module>/`, never inside a member: pytest runs in importlib mode, and a test path starting with a member's directory name (e.g. `contracts/tests/...`) shadows the installed package of the same name.
 
 ## Agreed stack (not yet implemented)
 
@@ -26,6 +38,9 @@ Design is settled, but there is no code yet. No build, lint or test command exis
 ## Planned layout
 
 ```
+contracts/            Telemetry Message model, thresholds loader, topics and paths, sent-log record
+config/               thresholds.yaml (default thresholds, read by every backend's provisioning)
+tests/                one folder per workspace member
 simulator/            sensor profiles, scenario engine, CLI, per-backend adapters
 scenarios/            YAML scenarios (nominal, turbidity spike, thermal drift + acidification)
 backends/custom/      FastAPI app, DB schema, web dashboard

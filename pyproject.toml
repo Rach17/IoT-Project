@@ -1,0 +1,34 @@
+# Workspace root: not a package itself. `uv sync` installs every member plus the dev tools.
+[project]
+name = "water-quality-iot"
+version = "0.1.0"
+description = "Simulated water-quality sensors, three backends, and the bench that compares them"
+requires-python = ">=3.12,<3.13"
+dependencies = ["contracts", "simulator", "custom-backend", "bench"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["contracts", "simulator", "backends/custom", "bench"]
+
+[tool.uv.sources]
+contracts = { workspace = true }
+simulator = { workspace = true }
+custom-backend = { workspace = true }
+bench = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "-m", "not integration"]
+markers = ["integration: needs running Docker services; run with `uv run pytest -m integration`"]
