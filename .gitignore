@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Tooling caches
+.ruff_cache/
+.pytest_cache/
+
+# Simulator and bench outputs
+runs/
+
+# Local environment overrides (the committed .env holds shared defaults only)
+.env.local
