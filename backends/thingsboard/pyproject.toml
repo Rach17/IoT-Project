@@ -1,0 +1,19 @@
+[project]
+name = "thingsboard-backend"
+version = "0.1.0"
+description = "ThingsBoard Backend: provisioning of Stations and starting thresholds over the REST API"
+requires-python = ">=3.12,<3.13"
+dependencies = ["contracts", "httpx>=0.28,<1"]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "thingsboard_backend"
+
+[tool.uv.sources]
+contracts = { workspace = true }
+
+[project.scripts]
+thingsboard-provision = "thingsboard_backend.provision:main"

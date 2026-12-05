@@ -13,6 +13,11 @@ EpochMillis = Annotated[
 ]
 
 
+def station_ids(stations: int) -> list[str]:
+    """The ids of a run's Stations: st-01, st-02, ... ThingsBoard provisions the same ones."""
+    return [f"st-{number:02d}" for number in range(1, stations + 1)]
+
+
 class TelemetryMessage(BaseModel):
     """What a Station sends at one instant: one Reading per Parameter.
 

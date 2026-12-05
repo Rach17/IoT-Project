@@ -4,7 +4,7 @@ name = "water-quality-iot"
 version = "0.1.0"
 description = "Simulated water-quality sensors, three backends, and the bench that compares them"
 requires-python = ">=3.12,<3.13"
-dependencies = ["contracts", "simulator", "custom-backend", "bench"]
+dependencies = ["contracts", "simulator", "custom-backend", "thingsboard-backend", "bench"]
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.8"]
@@ -13,19 +13,20 @@ dev = ["pytest>=8.3", "ruff>=0.8"]
 package = false
 
 [tool.uv.workspace]
-members = ["contracts", "simulator", "backends/custom", "bench"]
+members = ["contracts", "simulator", "backends/custom", "backends/thingsboard", "bench"]
 
 [tool.uv.sources]
 contracts = { workspace = true }
 simulator = { workspace = true }
 custom-backend = { workspace = true }
+thingsboard-backend = { workspace = true }
 bench = { workspace = true }
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 # Where the members' packages are, so that imports of them are sorted as first-party.
-src = ["contracts/src", "simulator/src", "backends/custom/src", "bench/src"]
+src = ["contracts/src", "simulator/src", "backends/custom/src", "backends/thingsboard/src", "bench/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]

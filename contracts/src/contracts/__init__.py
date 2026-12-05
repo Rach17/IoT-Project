@@ -10,7 +10,7 @@ from contracts.sent_log import (
     Variant,
     sent_log_path,
 )
-from contracts.telemetry import TelemetryMessage
+from contracts.telemetry import TelemetryMessage, station_ids
 from contracts.thresholds import (
     Parameter,
     Severity,
@@ -39,5 +39,6 @@ __all__ = [
     "load_thresholds",
     "routes",
     "sent_log_path",
+    "station_ids",
     "trend_window_seconds",
 ]
