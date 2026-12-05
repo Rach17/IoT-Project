@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from contracts import SentRecord
-from simulator import cli
 from simulator.cli import main, parse_args
 
 REPOSITORY = Path(__file__).parents[2]
@@ -16,7 +15,7 @@ REPOSITORY = Path(__file__).parents[2]
 def clean_environment(monkeypatch):
     monkeypatch.delenv("ACCELERATION_FACTOR", raising=False)
     monkeypatch.delenv("NETWORK_PROFILE", raising=False)
-    monkeypatch.setattr(cli, "_in_container", lambda: False)
+    monkeypatch.delenv("NETWORK_PROFILE_APPLIED", raising=False)
 
 
 @pytest.mark.parametrize(
@@ -39,7 +38,7 @@ def test_defaults_follow_the_pipeline_and_the_experiment_protocol(argv, variant,
 def test_the_environment_gives_the_acceleration_factor_and_network_profile(monkeypatch):
     monkeypatch.setenv("ACCELERATION_FACTOR", "60")
     monkeypatch.setenv("NETWORK_PROFILE", "degraded")
-    monkeypatch.setattr(cli, "_in_container", lambda: True)
+    monkeypatch.setenv("NETWORK_PROFILE_APPLIED", "degraded")  # by the container's entrypoint
 
     config = parse_args(["--backend", "tig", "--protocol", "mqtt"]).config
 
@@ -79,6 +78,14 @@ def test_on_the_host_a_network_profile_is_refused_as_nothing_would_be_emulated(m
         parse_args(["--backend", "tig", "--protocol", "mqtt"])
 
     assert "nothing is emulated" in capsys.readouterr().err
+
+
+def test_a_profile_other_than_the_one_the_entrypoint_applied_is_refused(monkeypatch):
+    monkeypatch.setenv("NETWORK_PROFILE", "degraded")
+    monkeypatch.setenv("NETWORK_PROFILE_APPLIED", "4g")
+
+    with pytest.raises(SystemExit):
+        parse_args(["--backend", "tig", "--protocol", "mqtt"])
 
 
 def test_a_run_writes_runs_id_sent_jsonl(tmp_path, fake_http, capsys):

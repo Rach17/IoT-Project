@@ -159,6 +159,18 @@ services:
       <<: *healthcheck
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
 
+  # The simulator, for runs under a Network Profile (ADR 0004): `docker compose run --rm simulator
+  # --backend custom --protocol mqtt --host mosquitto`. Its entrypoint applies NETWORK_PROFILE to
+  # what leaves this container only, then hands over to the owner of ./runs.
+  simulator:
+    build: {context: ., dockerfile: simulator/Dockerfile}
+    profiles: [simulator]
+    cap_add: [NET_ADMIN]
+    environment:
+      ACCELERATION_FACTOR: ${ACCELERATION_FACTOR}
+      NETWORK_PROFILE: ${NETWORK_PROFILE:-ideal}
+    volumes: ["./runs:/app/runs"]
+
 volumes:
   thingsboard-db-data:
   custom-db-data:

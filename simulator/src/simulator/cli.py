@@ -21,6 +21,7 @@ from contracts import (
     sent_log_path,
 )
 from simulator.encoders import ENCODERS
+from simulator.netem import APPLIED
 from simulator.run import RunConfig, Summary, run
 from simulator.scenario import Scenario, load_scenario
 from simulator.transports import SendError
@@ -55,10 +56,6 @@ def _number(accepts: Callable[[float], bool], complaint: str) -> Callable[[str],
 
 _positive = _number(lambda value: value > 0, "must be a positive number")
 _not_negative = _number(lambda value: value >= 0, "must be zero or more")
-
-
-def _in_container() -> bool:
-    return Path("/.dockerenv").exists()
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -109,7 +106,8 @@ def parse_args(argv: list[str] | None = None) -> Command:
     if network_profile not in NETWORK_PROFILES:
         parser.error(f"NETWORK_PROFILE must be one of {', '.join(NETWORK_PROFILES)}")
     # The sent-log records the profile, so it must not name one that was never applied (ADR 0004).
-    if network_profile != "ideal" and not _in_container():
+    # Only the container's entrypoint applies it, and it says so in the environment.
+    if network_profile != "ideal" and os.environ.get(APPLIED) != network_profile:
         parser.error(
             f"NETWORK_PROFILE={network_profile} needs the containerised simulator: "
             "on the host nothing is emulated"

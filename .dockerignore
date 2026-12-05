@@ -1,0 +1,8 @@
+**/__pycache__
+**/.venv
+.git
+.*_cache
+runs
+report
+slides
+docs

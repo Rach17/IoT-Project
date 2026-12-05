@@ -17,7 +17,8 @@ def compose(*args: str) -> str:
     env = {
         name: value
         for name, value in os.environ.items()
-        if not name.startswith("COMPOSE_") and name != "ACCELERATION_FACTOR"
+        if not name.startswith("COMPOSE_")
+        and name not in ("ACCELERATION_FACTOR", "NETWORK_PROFILE")
     }
     result = subprocess.run(
         ["docker", "compose", *args], cwd=ROOT, env=env, capture_output=True, text=True
@@ -57,6 +58,8 @@ def all_services() -> dict[str, dict]:
 
 def test_every_image_is_pinned_to_an_exact_version():
     for name, service in all_services().items():
+        if "build" in service:
+            continue  # built from this repository; its Dockerfile pins its base images
         repository, _, tag = service["image"].partition(":")
         # PostgreSQL versions have two numbers; the other images have at least three.
         numbers = 2 if repository == "postgres" else 3
@@ -64,9 +67,20 @@ def test_every_image_is_pinned_to_an_exact_version():
         assert re.fullmatch(pattern, tag), f"{name}: {service['image']}"
 
 
-def test_every_service_but_the_one_shot_install_has_a_healthcheck():
+def test_every_service_but_the_one_shot_ones_has_a_healthcheck():
     unchecked = {name for name, service in all_services().items() if "healthcheck" not in service}
-    assert unchecked == {"thingsboard-install"}
+    assert unchecked == {"thingsboard-install", "simulator"}
+
+
+def test_only_the_simulator_may_change_its_network():
+    privileged = {name for name, service in all_services().items() if service.get("cap_add")}
+    assert privileged == {"simulator"}
+    assert all_services()["simulator"]["cap_add"] == ["NET_ADMIN"]
+
+
+def test_the_simulator_runs_without_a_network_profile_unless_one_is_chosen():
+    environment = all_services()["simulator"]["environment"]
+    assert (environment["NETWORK_PROFILE"], environment["ACCELERATION_FACTOR"]) == ("ideal", "1")
 
 
 def test_ports_are_published_on_this_machine_only():

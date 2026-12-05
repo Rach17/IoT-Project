@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, but no Backend processes them yet, and the other components are still stubs. Each step has a GitHub issue.
+> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile, but no Backend processes them yet, and the other components are still stubs. Each step has a GitHub issue.
 
 ## Read these first
 
@@ -58,7 +58,7 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Check formatting / fix it | `uv run ruff format --check` / `uv run ruff format` |
 | Unit tests | `uv run pytest` |
 | One test | `uv run pytest tests/simulator/test_smoke.py::test_package_imports` |
-| Integration tests (need Docker services up) | `uv run pytest -m integration` |
+| Integration tests (need the Docker daemon; some need services up) | `uv run pytest -m integration` |
 | Add a dependency to one package | `uv add --package simulator aiomqtt` |
 | Add a dev tool | `uv add --dev <tool>` |
 | Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |
@@ -93,6 +93,17 @@ Everything listens on this machine only:
 | Grafana | http://localhost:3000 | see `.env` |
 | InfluxDB | http://localhost:8086 | see `.env` |
 
+### Runs under a Network Profile
+
+The Network Profiles (ideal; 4g: 50 ms ±10, 0.5 % loss; degraded: 200 ms, 5 % loss) are emulated by `tc netem` inside the simulator's container, on what leaves it only (ADR 0004). A simulator started on your machine sees no emulation and refuses any profile but `ideal`. Start the Backend first; the container reaches it by its service name:
+
+| Task | Command |
+|---|---|
+| Send a run under a profile | `NETWORK_PROFILE=4g docker compose run --rm --build simulator --backend custom --protocol mqtt --host mosquitto` |
+| Check a profile's delay | `NETWORK_PROFILE=degraded docker compose run --rm simulator ping -c 10 mosquitto` |
+
+The sent-log lands in `./runs/<id>/`, owned by whoever owns `./runs` (create it first, or it belongs to root). The round trip of a ping is the profile's one-way delay, as replies are not delayed.
+
 To play a Scenario faster than real life, set `ACCELERATION_FACTOR` (in `.env` or in your shell) and start the Backend again; ThingsBoard also needs provisioning again. Programs you run on your machine don't read `.env` by themselves: use `uv run --env-file .env`. Keep the factor at 1 for measurement runs.
 
 ## Repository layout
@@ -102,7 +113,7 @@ The Python code is a **uv workspace**. Each component is its own package, and th
 ```
 docker-compose.yml    every Backend's services, one profile per Backend (.env: default profile, local credentials)
 contracts/            shared contract: Telemetry Message model and JSON Schema, thresholds rules, topics/paths, sent-log record
-simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI
+simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI, container with netem
 backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, dashboard
 backends/thingsboard/ rule chains, dashboards, provisioning script (planned)
 backends/tig/         Telegraf, InfluxDB and Grafana provisioning (only a placeholder Telegraf config so far)

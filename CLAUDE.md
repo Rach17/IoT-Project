@@ -12,16 +12,18 @@ University IoT module project (5 people, 5 days): simulated water-quality sensor
 
 ## Current state
 
-Design is settled. The uv workspace, the `contracts` package and the Compose stack exist. The simulator has its Sensors (`sensors.py`), Scenario engine (`scenario.py`, files in `scenarios/`), `Station` (`station.py`), encoders, transports, run loop and `simulator` CLI, but no container or network emulation yet. ThingsBoard encoding assumes each Station's access token is its `station_id`. The Custom (8000) and TIG (8080) HTTP ports are the CLI's assumption until those services exist. A Station's Readings repeat exactly only if `elapsed_s` is the scheduled send time (`seq / rate`), not a clock reading. The other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
+Design is settled. The uv workspace, the `contracts` package and the Compose stack exist. The simulator has its Sensors (`sensors.py`), Scenario engine (`scenario.py`, files in `scenarios/`), `Station` (`station.py`), encoders, transports, run loop, `simulator` CLI, and a container (`simulator/Dockerfile`, Compose service `simulator`) whose entrypoint (`simulator.netem`) applies `NETWORK_PROFILE` with netem, then hands over to the owner of `./runs`. The CLI accepts a non-ideal profile only if that entrypoint applied it (`NETWORK_PROFILE_APPLIED`). ThingsBoard encoding assumes each Station's access token is its `station_id`. The Custom (8000) and TIG (8080) HTTP ports are the CLI's assumption until those services exist. A Station's Readings repeat exactly only if `elapsed_s` is the scheduled send time (`seq / rate`), not a clock reading. The other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
 
 ## Commands
 
 - `uv run --env-file .env simulator --backend custom --protocol mqtt`: send a run from the host (`--help` lists the rest); writes `runs/<id>/sent.jsonl`.
+- `NETWORK_PROFILE=4g docker compose run --rm --build simulator --backend custom --protocol mqtt --host mosquitto`: send a run under a Network Profile from the container (the Backend must be up).
+- `NETWORK_PROFILE=degraded docker compose run --rm simulator ping -c 10 mosquitto`: any command other than options runs as given, after the profile is applied.
 - `uv sync`: install every workspace member and the dev tools into `.venv` (Python 3.12, fetched by uv).
 - `uv run ruff check` and `uv run ruff format --check`: lint and format check (`uv run ruff format` to fix).
 - `uv run pytest`: unit tests (integration tests are skipped by default).
 - `uv run pytest tests/simulator/test_smoke.py::test_package_imports`: a single test.
-- `uv run pytest -m integration`: integration tests, which need the Docker services running.
+- `uv run pytest -m integration`: integration tests, which need the Docker daemon (`tests/compose/test_network_emulation.py` builds the simulator and pings under each profile; no Backend needed).
 - CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, both ruff checks and `uv run pytest` on every pull request; integration tests are not run there.
 - `uv run python -m contracts.schema > contracts/telemetry-message.schema.json`: regenerate the JSON Schema after changing the Telemetry Message (a test fails if it is stale).
 - `docker compose up -d --wait`: start the default Backend (`custom`, set in `.env`) and wait until healthy.
