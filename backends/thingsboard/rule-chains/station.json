@@ -1,0 +1,160 @@
+{
+  "ruleChain": {
+    "name": "Station",
+    "type": "CORE",
+    "root": false,
+    "debugMode": false,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "Stores a Station's Readings and keeps its Threshold Alarms: one per Parameter, whose Severity follows the Readings and which clears on Compliant. The thresholds are the Water quality Customer's server attributes."
+    }
+  },
+  "metadata": {
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbMsgTypeSwitchNode",
+        "name": "Message Type Switch",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {"version": 0},
+        "additionalInfo": {"layoutX": 300, "layoutY": 150}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgTimeseriesNode",
+        "name": "Save Timeseries",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 1,
+        "configuration": {
+          "defaultTTL": 0,
+          "useServerTs": false,
+          "processingSettings": {"type": "ON_EVERY_MESSAGE"}
+        },
+        "additionalInfo": {"layoutX": 600, "layoutY": 100}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.telemetry.TbMsgAttributesNode",
+        "name": "Save Client Attributes",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 3,
+        "configuration": {
+          "processingSettings": {"type": "ON_EVERY_MESSAGE"},
+          "scope": "CLIENT_SCOPE",
+          "notifyDevice": false,
+          "sendAttributesUpdatedNotification": false,
+          "updateAttributesOnlyOnValueChange": true
+        },
+        "additionalInfo": {"layoutX": 600, "layoutY": 250}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.metadata.TbGetCustomerAttributeNode",
+        "name": "Thresholds",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 1,
+        "configuration": {
+          "dataToFetch": "ATTRIBUTES",
+          "fetchTo": "METADATA",
+          "dataMapping": {
+            "temperature_warning_below": "temperature_warning_below",
+            "temperature_warning_above": "temperature_warning_above",
+            "temperature_critical_below": "temperature_critical_below",
+            "temperature_critical_above": "temperature_critical_above",
+            "ph_warning_below": "ph_warning_below",
+            "ph_warning_above": "ph_warning_above",
+            "ph_critical_below": "ph_critical_below",
+            "ph_critical_above": "ph_critical_above",
+            "turbidity_warning_below": "turbidity_warning_below",
+            "turbidity_warning_above": "turbidity_warning_above",
+            "turbidity_critical_below": "turbidity_critical_below",
+            "turbidity_critical_above": "turbidity_critical_above"
+          }
+        },
+        "additionalInfo": {"layoutX": 900, "layoutY": 100}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
+        "name": "Severity per Parameter",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return {msg: msg, metadata: metadata, msgType: msgType};",
+          "tbelScript": "// One message per Parameter in the Telemetry Message, with its Severity (ADR 0003):\n// a value exactly on a threshold gets the milder Severity, so compare with < and >.\nfunction isCrossed(thresholds, band, value) {\n    var below = thresholds[band + '_below'];\n    var above = thresholds[band + '_above'];\n    return (below != null && value < parseFloat(below)) || (above != null && value > parseFloat(above));\n}\n\nvar out = [];\nforeach (parameter : ['temperature', 'ph', 'turbidity']) {\n    var value = msg[parameter];\n    if (value != null) {\n        var thresholds = {};\n        foreach (band : ['warning', 'critical']) {\n            foreach (side : ['below', 'above']) {\n                thresholds[band + '_' + side] = metadata[parameter + '_' + band + '_' + side];\n            }\n        }\n        var severity = 'COMPLIANT';\n        if (isCrossed(thresholds, 'critical', value)) {\n            severity = 'CRITICAL';\n        } else if (isCrossed(thresholds, 'warning', value)) {\n            severity = 'WARNING';\n        }\n        var outMetadata = {\n            deviceName: metadata.deviceName,\n            deviceType: metadata.deviceType,\n            ts: metadata.ts,\n            alarmType: parameter + ' threshold',\n            severity: severity\n        };\n        out.push({msg: {parameter: parameter, value: value}, metadata: outMetadata, msgType: msgType});\n    }\n}\nreturn out;"
+        },
+        "additionalInfo": {"layoutX": 900, "layoutY": 250}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Compliant?",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return metadata.severity === 'COMPLIANT';",
+          "tbelScript": "return metadata.severity == 'COMPLIANT';"
+        },
+        "additionalInfo": {"layoutX": 900, "layoutY": 400}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Threshold Alarm",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "alarmType": "${alarmType}",
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "return {parameter: msg.parameter, value: msg.value};",
+          "alarmDetailsBuildTbel": "return {parameter: msg.parameter, value: msg.value};"
+        },
+        "additionalInfo": {"layoutX": 1200, "layoutY": 350}
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create or update Threshold Alarm",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "alarmType": "${alarmType}",
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "return {parameter: msg.parameter, value: msg.value};",
+          "alarmDetailsBuildTbel": "return {parameter: msg.parameter, value: msg.value};",
+          "severity": "${severity}",
+          "dynamicSeverity": true,
+          "propagate": false,
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "relationTypes": []
+        },
+        "additionalInfo": {"layoutX": 1200, "layoutY": 450}
+      }
+    ],
+    "connections": [
+      {"fromIndex": 0, "toIndex": 1, "type": "Post telemetry"},
+      {"fromIndex": 0, "toIndex": 2, "type": "Post attributes"},
+      {"fromIndex": 1, "toIndex": 3, "type": "Success"},
+      {"fromIndex": 3, "toIndex": 4, "type": "Success"},
+      {"fromIndex": 4, "toIndex": 5, "type": "Success"},
+      {"fromIndex": 5, "toIndex": 6, "type": "True"},
+      {"fromIndex": 5, "toIndex": 7, "type": "False"}
+    ],
+    "ruleChainConnections": null
+  }
+}

@@ -10,6 +10,7 @@ thresholds over any change made at runtime.
 """
 
 import argparse
+import json
 import os
 import sys
 from collections import Counter
@@ -25,9 +26,14 @@ from contracts import (
     load_thresholds,
     station_ids,
 )
+from thingsboard_backend.trend import trend_fields
 
 PROFILE_NAME = "Station"
 CUSTOMER_TITLE = "Water quality"
+# What the team exported from ThingsBoard, next to this package's sources.
+EXPORTS = Path(__file__).resolve().parents[2]
+RULE_CHAIN = EXPORTS / "rule-chains" / "station.json"
+DASHBOARD = EXPORTS / "dashboards" / "water-quality.json"
 
 
 class ProvisioningError(Exception):
@@ -67,20 +73,30 @@ def _checked(response: httpx.Response) -> httpx.Response:
     return response
 
 
-def _profile_id(client: httpx.Client) -> dict:
-    """The Station device profile, created on the first run. The Alarm rules go on it (#10)."""
+def _named(client: httpx.Client, path: str, name: str) -> dict | None:
+    """The entity listed at `path` whose name is exactly `name`, if there is one."""
     found = _checked(
-        client.get(
-            "/api/deviceProfiles",
-            params={"pageSize": 100, "page": 0, "textSearch": PROFILE_NAME},
-        )
+        client.get(path, params={"pageSize": 100, "page": 0, "textSearch": name})
     ).json()["data"]
-    for profile in found:
-        if profile["name"] == PROFILE_NAME:
-            return profile["id"]
-    created = client.post(
-        "/api/deviceProfile",
-        json={
+    return next((entity for entity in found if entity["name"] == name), None)
+
+
+def _rule_chain_id(client: httpx.Client, export: Mapping) -> dict:
+    """Import a rule chain exported from ThingsBoard, over the one of the same name if any."""
+    chain = _named(client, "/api/ruleChains", export["ruleChain"]["name"])
+    if chain is None:
+        chain = _checked(client.post("/api/ruleChain", json=export["ruleChain"])).json()
+    metadata = {**export["metadata"], "ruleChainId": chain["id"]}
+    _checked(client.post("/api/ruleChain/metadata", json=metadata))
+    return chain["id"]
+
+
+def _profile_id(client: httpx.Client, rule_chain_id: dict) -> dict:
+    """The Station device profile, created on the first run, whose Readings go to the Station
+    rule chain."""
+    profile = _named(client, "/api/deviceProfiles", PROFILE_NAME)
+    if profile is None:
+        profile = {
             "name": PROFILE_NAME,
             "description": "A water-quality Station; its access token is its station id.",
             "type": "DEFAULT",
@@ -91,9 +107,61 @@ def _profile_id(client: httpx.Client) -> dict:
                 "transportConfiguration": {"type": "DEFAULT"},
                 "provisionConfiguration": {"type": "DISABLED"},
             },
-        },
-    )
-    return _checked(created).json()["id"]
+        }
+    elif (profile.get("defaultRuleChainId") or {}).get("id") == rule_chain_id["id"]:
+        return profile["id"]
+    profile = {**profile, "defaultRuleChainId": rule_chain_id}
+    return _checked(client.post("/api/deviceProfile", json=profile)).json()["id"]
+
+
+def _without_nulls(value):
+    """`value` without the null members ThingsBoard adds to what it stores."""
+    if isinstance(value, dict):
+        return {k: _without_nulls(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_without_nulls(v) for v in value]
+    return value
+
+
+def _set_calculated_fields(client: httpx.Client, profile_id: dict, fields: list[dict]) -> None:
+    """Make `fields` the Station profile's calculated fields, matched by name.
+
+    An unchanged field is left alone, so its rolling window keeps the Readings it holds.
+    """
+    path = f"/api/calculatedField/DEVICE_PROFILE/{profile_id['id']}"
+    existing = {}
+    # Listed type by type: without one, ThingsBoard 4.3.1.9 leaves out the ALARM fields.
+    for kind in sorted({f["type"] for f in fields} | {"ALARM", "SCRIPT"}):
+        params = {"pageSize": 100, "page": 0, "type": kind}
+        for current in _checked(client.get(path, params=params)).json()["data"]:
+            existing[current["name"]] = current
+    for wanted in fields:
+        current = existing.pop(wanted["name"], None)
+        body = {**wanted, "entityId": profile_id}
+        if current is not None:
+            if _without_nulls(current["configuration"]) == _without_nulls(wanted["configuration"]):
+                continue
+            body |= {"id": current["id"], "version": current.get("version")}
+        _checked(client.post("/api/calculatedField", json=body))
+    for unwanted in existing.values():
+        _checked(client.delete(f"/api/calculatedField/{unwanted['id']['id']}"))
+
+
+def _import_dashboard(client: httpx.Client, export: Mapping) -> None:
+    """Import a dashboard exported from ThingsBoard, over the one of the same title if any."""
+    found = _checked(
+        client.get(
+            "/api/tenant/dashboards",
+            params={"pageSize": 100, "page": 0, "textSearch": export["title"]},
+        )
+    ).json()["data"]
+    body = dict(export)
+    for info in found:
+        if info["title"] == export["title"]:
+            current = _checked(client.get(f"/api/dashboard/{info['id']['id']}")).json()
+            body |= {"id": current["id"], "version": current["version"]}
+            break
+    _checked(client.post("/api/dashboard", json=body))
 
 
 def _customer_id(client: httpx.Client) -> dict:
@@ -162,7 +230,13 @@ def provision(
     login = client.post("/api/auth/login", json={"username": username, "password": password})
     client.headers["X-Authorization"] = f"Bearer {_checked(login).json()['token']}"
 
-    profile_id, customer_id = _profile_id(client), _customer_id(client)
+    rule_chain = json.loads(RULE_CHAIN.read_text(encoding="utf-8"))
+    profile_id = _profile_id(client, _rule_chain_id(client, rule_chain))
+    _set_calculated_fields(
+        client, profile_id, trend_fields(window_minutes=attributes["trend_window_minutes"])
+    )
+    _import_dashboard(client, json.loads(DASHBOARD.read_text(encoding="utf-8")))
+    customer_id = _customer_id(client)
     outcomes = Counter(
         _provision_station(client, station_id, profile_id, customer_id)
         for station_id in station_ids(stations)

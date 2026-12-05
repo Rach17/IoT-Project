@@ -6,7 +6,6 @@ st-01 and st-02 itself, which leaves the other Stations as they are, but writes 
 thresholds and an Acceleration Factor of 1 over the Customer's current ones.
 """
 
-import os
 import time
 from pathlib import Path
 
@@ -27,36 +26,13 @@ KEYS = ("seq", "temperature", "ph", "turbidity")
 
 
 @pytest.fixture(scope="module")
-def tenant() -> dict[str, str]:
-    try:
-        return {
-            "username": os.environ["THINGSBOARD_TENANT_USER"],
-            "password": os.environ["THINGSBOARD_TENANT_PASSWORD"],
-        }
-    except KeyError as missing:
-        pytest.skip(f"{missing.args[0]} is not set: run pytest with `uv run --env-file .env`")
+def thingsboard(live_thingsboard):
+    return live_thingsboard
 
 
 @pytest.fixture(scope="module")
-def thingsboard(tenant):
-    """ThingsBoard's REST API, logged in as the tenant administrator."""
-    with httpx.Client(base_url=URL, timeout=10) as client:
-        try:
-            login = client.post("/api/auth/login", json=tenant)
-        except httpx.TransportError:
-            pytest.skip(f"ThingsBoard is not up at {URL}")
-        assert login.is_success, f"ThingsBoard refused the tenant login: {login.text}"
-        client.headers["X-Authorization"] = f"Bearer {login.json()['token']}"
-        yield client
-
-
-@pytest.fixture(scope="module")
-def provisioned(thingsboard):
-    with pytest.MonkeyPatch.context() as env:
-        env.setenv("ACCELERATION_FACTOR", "1")
-        thresholds = str(ROOT / "config" / "thresholds.yaml")
-        arguments = ["--url", URL, "--stations", str(STATIONS), "--thresholds", thresholds]
-        assert provisioning.main(arguments) == 0
+def provisioned(thingsboard, provision_live):
+    provision_live(stations=STATIONS, acceleration_factor=1)
 
 
 def test_the_stations_customer_holds_the_starting_thresholds(thingsboard, provisioned):
