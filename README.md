@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled, and the Python workspace and the shared `contracts` package are in place. The other components are still stubs. The Docker Compose stack and CI come next; each step has a GitHub issue.
+> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services, but no Pipeline carries Telemetry Messages yet, and the other components are still stubs. Each step has a GitHub issue.
 
 ## Read these first
 
@@ -62,21 +62,52 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Add a dev tool | `uv add --dev <tool>` |
 | Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |
 
-Docker Compose commands will be added here once the stack exists. The plan is one `docker-compose.yml` with one profile per Backend (`thingsboard`, `custom`, `tig`).
+The tests in `tests/compose/` need the Docker CLI, but no running services.
+
+## Running a Backend
+
+There is one `docker-compose.yml`, with one profile per Backend. `.env` sets the default profile (`custom`) and the local development credentials.
+
+| Task | Command |
+|---|---|
+| Start the Custom Backend | `docker compose up -d --wait` |
+| Start ThingsBoard | `docker compose --profile thingsboard up -d --wait` |
+| Start TIG | `docker compose --profile tig up -d --wait` |
+| Stop, keeping the data | `docker compose --profile '*' down` |
+| Delete one Backend's data | `docker compose --profile tig down -v` |
+| Status | `docker compose --profile '*' ps` |
+| Logs | `docker compose --profile tig logs -f telegraf` |
+
+**Run one Backend at a time, and stop it before starting another.** Stop with `--profile '*'`: a plain `docker compose down` only stops the default profile, and leaves TIG or ThingsBoard running.
+
+`--wait` returns once every service is healthy. ThingsBoard creates its database on the first start, which takes about 3 minutes (about 1 minute afterwards). If that first start is interrupted or fails, delete its data and start again.
+
+Everything listens on this machine only:
+
+| What | Address | Login |
+|---|---|---|
+| ThingsBoard web UI, REST and HTTP transport | http://localhost:8080 | `tenant@thingsboard.org` / `tenant`, or `sysadmin@thingsboard.org` / `sysadmin` |
+| MQTT: Mosquitto (Custom, TIG) or ThingsBoard | `localhost:1883` | none for Mosquitto |
+| Custom Backend PostgreSQL | `localhost:5432` | see `.env` |
+| Grafana | http://localhost:3000 | see `.env` |
+| InfluxDB | http://localhost:8086 | see `.env` |
+
+To play a Scenario faster than real life, set `ACCELERATION_FACTOR` (in `.env` or in your shell) and start the Backend again. Keep it at 1 for measurement runs.
 
 ## Repository layout
 
 The Python code is a **uv workspace**. Each component is its own package, and they all share one lockfile (`uv.lock`).
 
 ```
+docker-compose.yml    every Backend's services, one profile per Backend (.env: default profile, local credentials)
 contracts/            shared contract: Telemetry Message model and JSON Schema, thresholds rules, topics/paths, sent-log record
 simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI
 backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, dashboard
 backends/thingsboard/ rule chains, dashboards, provisioning script (planned)
-backends/tig/         Telegraf, InfluxDB and Grafana provisioning (planned)
+backends/tig/         Telegraf, InfluxDB and Grafana provisioning (only a placeholder Telegraf config so far)
 bench/                latency client, pcap analysis, docker-stats sampler, charts
-tests/                all tests, one folder per package: tests/contracts/, tests/simulator/, ...
-config/               thresholds.yaml (starting thresholds) and severity-cases.yaml (expected results)
+tests/                all tests, one folder per package (tests/contracts/, ...) and tests/compose/
+config/               thresholds.yaml (starting thresholds), severity-cases.yaml (expected results), mosquitto.conf
 scenarios/            YAML Scenarios: nominal, turbidity spike, thermal drift + acidification (planned)
 docs/adr/             Architecture Decision Records
 docs/diagrams/        D2 sources rendered to SVG (planned)
@@ -113,7 +144,7 @@ Each package keeps its code in `<package>/src/<module>/`. A package that needs t
 2. **Keep PRs small.** One topic per PR, mergeable within the day. A PR that is half-done but working beats a perfect one on D3.
 3. **Before pushing,** run `uv run ruff format`, then `uv run ruff check` and `uv run pytest`. CI runs the same checks.
 4. **Open a PR, and get one review from another person.** Say what changed, why, and how you tested it.
-5. **`main` must always work.** After your merge, `uv sync && uv run pytest` must pass, and so must `docker compose up` once the stack exists. If you break `main`, fixing it comes before anything else.
+5. **`main` must always work.** After your merge, `uv sync && uv run pytest` must pass, and so must `docker compose up`. If you break `main`, fixing it comes before anything else.
 
 **Commit messages:** a short imperative subject line, like `Add MQTT transport with QoS 0/1`. Add a body when the *why* isn't obvious.
 

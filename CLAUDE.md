@@ -7,12 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
-- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules.
+- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated.
 - Everything is in English, including identifiers, docs, report and slides.
 
 ## Current state
 
-Design is settled. The uv workspace and the `contracts` package exist; the other components are still stubs. Record every new command below with its exact form.
+Design is settled. The uv workspace, the `contracts` package and the Compose stack exist; the other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
 
 ## Commands
 
@@ -22,26 +22,31 @@ Design is settled. The uv workspace and the `contracts` package exist; the other
 - `uv run pytest tests/simulator/test_smoke.py::test_package_imports`: a single test.
 - `uv run pytest -m integration`: integration tests, which need the Docker services running.
 - `uv run python -m contracts.schema > contracts/telemetry-message.schema.json`: regenerate the JSON Schema after changing the Telemetry Message (a test fails if it is stale).
+- `docker compose up -d --wait`: start the default Backend (`custom`, set in `.env`) and wait until healthy.
+- `docker compose --profile thingsboard up -d --wait` (or `--profile tig`): start another Backend. Stop the running one first.
+- `docker compose --profile '*' down`: stop everything. A plain `down` leaves the non-default profiles running.
+- `docker compose --profile tig down -v`: also delete that Backend's data.
 
 ## Workspace
 
-uv workspace: members `contracts/` (shared contract, depended on by all others), `simulator/`, `backends/custom/` (package `custom_backend`) and `bench/`, each with code in `src/<module>/`. All tests live in the root `tests/<module>/`, never inside a member: pytest runs in importlib mode, and a test path starting with a member's directory name (e.g. `contracts/tests/...`) shadows the installed package of the same name.
+uv workspace: members `contracts/` (shared contract, depended on by all others), `simulator/`, `backends/custom/` (package `custom_backend`) and `bench/`, each with code in `src/<module>/`. All tests live in the root `tests/<module>/` (and `tests/compose/`, which checks `docker-compose.yml` and needs the Docker CLI), never inside a member: pytest runs in importlib mode, and a test path starting with a member's directory name (e.g. `contracts/tests/...`) shadows the installed package of the same name.
 
-## Agreed stack (not yet implemented)
+## Agreed stack (so far only the Compose services exist)
 
 - Python 3.12 managed by **uv**, with **ruff** for linting and **pytest** for tests.
 - One `docker-compose.yml` at the root, with Compose **profiles** so only one backend runs at a time. ThingsBoard needs ~2–3 GB and the dev machine has 15 GB.
 - Backends: **ThingsBoard CE** 4.x; **Custom**: FastAPI + PostgreSQL 17 + a static web dashboard over WebSocket; **TIG**: Mosquitto 2 → Telegraf → InfluxDB 2.7 → Grafana OSS. Pin every image version.
 - Protocols: MQTT (QoS 0 and 1) and HTTP (keep-alive and new connection per request). No TLS.
-- Network emulation (Pumba or `tc netem`) applies the Network Profiles: ideal, 4G (~50 ms ±10, 0.5 % loss) and degraded (~200 ms, 5 % loss).
+- Network emulation (`tc netem` in the simulator's container, uplink only, chosen by `NETWORK_PROFILE`; ADR 0004) applies the Network Profiles: ideal, 4G (~50 ms ±10, 0.5 % loss) and degraded (~200 ms, 5 % loss).
 - Bandwidth comes from a tcpdump sidecar (`nicolaka/netshoot`) producing a pcap; resource use comes from `docker stats` sampling.
 
 ## Planned layout
 
 ```
+docker-compose.yml    one profile per Backend; .env holds the default profile, ACCELERATION_FACTOR and local credentials
 contracts/            Telemetry Message model and JSON Schema, thresholds rules, topics and paths, sent-log record
-config/               thresholds.yaml (starting thresholds, read by every backend's provisioning), severity-cases.yaml
-tests/                one folder per workspace member
+config/               thresholds.yaml (starting thresholds, read by every backend's provisioning), severity-cases.yaml, mosquitto.conf
+tests/                one folder per workspace member, plus compose/
 simulator/            sensor profiles, scenario engine, CLI, per-backend adapters
 scenarios/            YAML scenarios (nominal, turbidity spike, thermal drift + acidification)
 backends/custom/      FastAPI app, DB schema, web dashboard
@@ -57,7 +62,7 @@ slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams
 
 - Canonical Telemetry Message (adapters convert it per backend, e.g. ThingsBoard's `{"ts", "values"}`):
   `{"station_id": "st-01", "seq": 1234, "ts": <epoch ms UTC, real time>, "temperature": °C, "ph": pH, "turbidity": NTU}`
-- `ts` is always wall-clock time, even when a scenario is accelerated. For Trend Alarms the slope measured on real `ts` is divided by the acceleration factor before it is compared with the physical rate, and the window covers 15 min ÷ factor of real time; only physical values are shown. Measurement runs use no acceleration.
+- `ts` is always wall-clock time, even when a scenario is accelerated. For Trend Alarms the slope measured on real `ts` is divided by the acceleration factor before it is compared with the physical rate, and the window covers 15 min ÷ factor of real time; only physical values are shown. The simulator and every Backend read the factor from `ACCELERATION_FACTOR` (`.env`, default 1). Measurement runs use no acceleration.
 - Severity thresholds (identical in every backend; `config/thresholds.yaml` holds the starting values, and each backend offers runtime changes in its own tool). A value exactly on a threshold gets the milder Severity (compare with `>` and `<`); check rules against `config/severity-cases.yaml`:
 
   | Parameter | Compliant | Warning | Critical |
