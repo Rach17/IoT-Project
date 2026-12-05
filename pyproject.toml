@@ -24,6 +24,8 @@ bench = { workspace = true }
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Where the members' packages are, so that imports of them are sorted as first-party.
+src = ["contracts/src", "simulator/src", "backends/custom/src", "bench/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
