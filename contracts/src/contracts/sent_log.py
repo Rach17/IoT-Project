@@ -5,6 +5,8 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from contracts.telemetry import EpochMillis, Seq, StationId
+
 _VARIANTS = {"mqtt": {"qos0", "qos1"}, "http": {"keepalive", "new_connection"}}
 
 
@@ -17,21 +19,23 @@ class SentRecord(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    station_id: str
-    seq: int
-    ts: int
+    station_id: StationId
+    seq: Seq
+    ts: EpochMillis
     backend: Literal["thingsboard", "custom", "tig"]
     protocol: Literal["mqtt", "http"]
     variant: Literal["qos0", "qos1", "keepalive", "new_connection"]
     network_profile: Literal["ideal", "4g", "degraded"]
-    bytes: int = Field(ge=0, description="Size of the encoded payload")
+    bytes: int = Field(ge=0, description="Size of the encoded Telemetry Message")
     ok: bool
     error: str | None = None
 
     @model_validator(mode="after")
-    def _variant_belongs_to_protocol(self) -> Self:
+    def _fields_agree(self) -> Self:
         if self.variant not in _VARIANTS[self.protocol]:
             raise ValueError(f"{self.variant!r} is not a variant of {self.protocol}")
+        if self.ok and self.error is not None:
+            raise ValueError("a successful send has no error")
         return self
 
 

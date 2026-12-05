@@ -7,7 +7,7 @@ The three Backends are built by different people in different tools, and the com
 - **Under an Acceleration Factor, the measured slope is converted, not the threshold.** A Backend divides the slope measured on real `ts` by the factor, compares it with the physical per-hour rate, and covers 15 / factor real minutes with its sliding window. Falling and rising slopes both count. Everything shown to a user stays in physical units.
 - **`config/thresholds.yaml` holds starting values only.** Each Backend loads them when it is set up and offers runtime changes in its own tool.
 
-Python code applies these rules through `contracts`. ThingsBoard and Grafana cannot, so they are checked against `config/severity-cases.yaml`.
+Python code applies these rules through `contracts`. ThingsBoard and Grafana cannot, so their Severity rules are checked against `config/severity-cases.yaml`.
 
 ## Considered Options
 
@@ -17,5 +17,7 @@ Python code applies these rules through `contracts`. ThingsBoard and Grafana can
 
 ## Consequences
 
-- How the slope is computed over the window is not decided here.
+- How the slope is computed over the window is not decided here, so there are no shared Trend Alarm cases yet.
+- The rejection rules are enforced where `contracts` is used. How ThingsBoard and Telegraf treat an invalid Telemetry Message is not decided here; the simulator only sends valid ones.
+- A quickly falling turbidity, as after a spike, also opens a Trend Alarm.
 - Where a Backend reads the Acceleration Factor from is settled with the Compose stack.

@@ -59,6 +59,9 @@ def test_every_condition_of_the_experiment_can_be_recorded(
         {"protocol": "mqtt", "variant": "keepalive"},
         {"bytes": -1},
         {"extra": 1},
+        {"station_id": "x"},
+        {"seq": -5},
+        {"ok": True, "error": "boom"},
     ],
     ids=str,
 )

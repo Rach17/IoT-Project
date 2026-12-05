@@ -43,3 +43,31 @@ def test_misspelled_key_is_rejected(tmp_path, old, new):
 
     with pytest.raises(ValueError):
         load_thresholds(path)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        # an empty band would silently switch a Severity off
+        ("critical: {below: 10, above: 30}", "critical: {}"),
+        # inverted thresholds would give every Reading the Warning Severity
+        ("warning: {below: 15, above: 25}", "warning: {below: 25, above: 15}"),
+        # Critical must not start before Warning does, on either side
+        ("critical: {below: 10, above: 30}", "critical: {below: 16, above: 30}"),
+        ("critical: {below: 10, above: 30}", "critical: {below: 10, above: 24}"),
+    ],
+)
+def test_contradictory_thresholds_are_rejected(tmp_path, old, new):
+    text = (CONFIG / "thresholds.yaml").read_text()
+    assert old in text
+    path = tmp_path / "thresholds.yaml"
+    path.write_text(text.replace(old, new))
+
+    with pytest.raises(ValueError):
+        load_thresholds(path)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_value_has_no_severity(value):
+    with pytest.raises(ValueError):
+        classify(Parameter.PH, value, THRESHOLDS)
