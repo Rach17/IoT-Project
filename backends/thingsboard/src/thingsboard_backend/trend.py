@@ -102,6 +102,9 @@ def slope_field(parameter: Parameter, *, window_minutes: float) -> dict:
                 "decimalsByDefault": None,
                 "strategy": {
                     "type": "IMMEDIATE",
+                    # ThingsBoard's defaults, stated so that provisioning sees an unchanged
+                    # field as unchanged and keeps its window.
+                    "ttl": 0,
                     "saveTimeSeries": True,
                     "saveLatest": True,
                     "sendWsUpdate": True,
@@ -127,6 +130,10 @@ def alarm_field(parameter: Parameter) -> dict:
             # Rising or falling, compared with > (ADR 0003).
             "createRules": {"WARNING": _tbel_rule("return Math.abs(trend) > rate;")},
             "clearRule": _tbel_rule("return Math.abs(trend) <= rate;"),
+            # ThingsBoard's defaults, stated for the same reason as the slope's ttl.
+            "propagate": False,
+            "propagateToOwner": False,
+            "propagateToTenant": False,
         },
     }
 

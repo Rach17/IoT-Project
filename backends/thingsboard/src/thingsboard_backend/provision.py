@@ -73,16 +73,17 @@ def _checked(response: httpx.Response) -> httpx.Response:
     return response
 
 
-def _named(client: httpx.Client, path: str, name: str) -> dict | None:
-    """The entity listed at `path` whose name is exactly `name`, if there is one."""
+def _named(client: httpx.Client, path: str, name: str, *, key: str = "name") -> dict | None:
+    """The entity listed at `path` whose `key` is exactly `name`, if there is one."""
     found = _checked(
         client.get(path, params={"pageSize": 100, "page": 0, "textSearch": name})
     ).json()["data"]
-    return next((entity for entity in found if entity["name"] == name), None)
+    return next((entity for entity in found if entity[key] == name), None)
 
 
-def _rule_chain_id(client: httpx.Client, export: Mapping) -> dict:
-    """Import a rule chain exported from ThingsBoard, over the one of the same name if any."""
+def _import_rule_chain(client: httpx.Client, export: Mapping) -> dict:
+    """Import a rule chain exported from ThingsBoard, over the one of the same name if any;
+    return its id."""
     chain = _named(client, "/api/ruleChains", export["ruleChain"]["name"])
     if chain is None:
         chain = _checked(client.post("/api/ruleChain", json=export["ruleChain"])).json()
@@ -149,18 +150,11 @@ def _set_calculated_fields(client: httpx.Client, profile_id: dict, fields: list[
 
 def _import_dashboard(client: httpx.Client, export: Mapping) -> None:
     """Import a dashboard exported from ThingsBoard, over the one of the same title if any."""
-    found = _checked(
-        client.get(
-            "/api/tenant/dashboards",
-            params={"pageSize": 100, "page": 0, "textSearch": export["title"]},
-        )
-    ).json()["data"]
     body = dict(export)
-    for info in found:
-        if info["title"] == export["title"]:
-            current = _checked(client.get(f"/api/dashboard/{info['id']['id']}")).json()
-            body |= {"id": current["id"], "version": current["version"]}
-            break
+    info = _named(client, "/api/tenant/dashboards", export["title"], key="title")
+    if info is not None:
+        current = _checked(client.get(f"/api/dashboard/{info['id']['id']}")).json()
+        body |= {"id": current["id"], "version": current["version"]}
     _checked(client.post("/api/dashboard", json=body))
 
 
@@ -231,7 +225,7 @@ def provision(
     client.headers["X-Authorization"] = f"Bearer {_checked(login).json()['token']}"
 
     rule_chain = json.loads(RULE_CHAIN.read_text(encoding="utf-8"))
-    profile_id = _profile_id(client, _rule_chain_id(client, rule_chain))
+    profile_id = _profile_id(client, _import_rule_chain(client, rule_chain))
     _set_calculated_fields(
         client, profile_id, trend_fields(window_minutes=attributes["trend_window_minutes"])
     )

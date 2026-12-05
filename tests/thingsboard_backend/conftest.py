@@ -158,6 +158,13 @@ class FakeThingsBoard:
         if (method, path) == ("POST", "/api/calculatedField"):
             field_id = body["id"]["id"] if "id" in body else str(uuid.uuid4())
             stored = {**body, "id": {"entityType": "CALCULATED_FIELD", "id": field_id}}
+            # 4.3.1.9 stores the defaults of what it was not sent.
+            configuration = stored["configuration"] = json.loads(json.dumps(body["configuration"]))
+            if body["type"] == "ALARM":
+                for flag in ("propagate", "propagateToOwner", "propagateToTenant"):
+                    configuration.setdefault(flag, False)
+            if "output" in configuration:
+                configuration["output"]["strategy"].setdefault("ttl", 0)
             self.calculated_fields[field_id] = stored
             return httpx.Response(200, json=stored)
         if (method, path) == ("GET", "/api/tenant/dashboards"):
