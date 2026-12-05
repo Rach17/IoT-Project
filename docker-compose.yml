@@ -1,5 +1,10 @@
 # One profile per Backend; .env chooses the default one. See README.md for the commands.
 # Pin every image to an exact version, so that measurements can be reproduced.
+#
+# Versions are the most settled release that still gets fixes, not simply the newest (as of
+# 2026-12): ThingsBoard 4.3 long-term support with the PostgreSQL its docs use, Mosquitto 2.0,
+# Grafana 12.4 (extended support). Telegraf only fixes its newest line. InfluxDB 2.7 is the one
+# the design names, though its vendor now supports 2.9 and later.
 
 name: water-quality
 
@@ -22,13 +27,13 @@ x-thingsboard-datasource: &thingsboard-datasource
 services:
   # ThingsBoard Backend.
   thingsboard-db:
-    image: postgres:17.12-alpine
+    image: postgres:18.7-alpine
     profiles: [thingsboard]
     environment:
       POSTGRES_DB: thingsboard
       POSTGRES_PASSWORD: ${THINGSBOARD_DB_PASSWORD}
-      PGDATA: /var/lib/postgresql/data/pgdata
-    volumes: ["thingsboard-db-data:/var/lib/postgresql/data"]
+    # PostgreSQL 18 keeps its data in a subdirectory of this one.
+    volumes: ["thingsboard-db-data:/var/lib/postgresql"]
     healthcheck:
       <<: *healthcheck
       # Over TCP: during first-time setup Postgres answers on its Unix socket only.
@@ -81,7 +86,7 @@ services:
 
   # Shared by the Custom and TIG Backends.
   mosquitto:
-    image: eclipse-mosquitto:2.1.4-alpine
+    image: eclipse-mosquitto:2.0.23
     profiles: [custom, tig]
     ports: ["127.0.0.1:1883:1883"]
     volumes: ["./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
@@ -125,7 +130,7 @@ services:
       test: ["CMD", "influx", "ping"]
 
   telegraf:
-    image: telegraf:1.39.3-alpine
+    image: telegraf:1.40.4-alpine
     profiles: [tig]
     volumes: ["./backends/tig/telegraf.conf:/etc/telegraf/telegraf.conf:ro"]
     depends_on:
@@ -136,7 +141,7 @@ services:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/"]
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:12.4.16
     profiles: [tig]
     ports: ["127.0.0.1:3000:3000"]
     environment:
