@@ -13,6 +13,8 @@ ADR 0003 fixed the window (15 Scenario minutes), the physical rates, the strict 
 
 If the least-squares slope cannot be built correctly in Flux (TIG) or TBEL (ThingsBoard), all three Backends switch together to the **difference of half-window means**: the mean of the Readings in the newer half of the window minus the mean of the older half, divided by the time between the mean `ts` of the two halves. On our Scenarios it opens the same Trend Alarms within about a Scenario minute of least squares, and it needs only averages. One method for everyone is the rule; a Backend never uses a different one alone.
 
+**Status (2026-12-05):** the fallback is not needed. On the pinned images, least squares matches Python to about 1e-10 in TBEL and 1e-12 in Flux, and a Grafana alert rule on the Flux query fires and clears as expected. The fallback stays in the ADR in case an image is changed.
+
 ## Considered Options
 
 - **Last minus first**: the simplest, but it rests on two noisy Readings. In simulation at 5 msg/s and factor 60, it opened and closed the Trend Alarm about seven times per Parameter in the thermal drift Scenario, where the other methods opened it once.
@@ -26,7 +28,10 @@ If the least-squares slope cannot be built correctly in Flux (TIG) or TBEL (Thin
 
 ## Consequences
 
-- ThingsBoard keeps 100 points per rolling argument by default (the "Max values" field, under a tenant limit of 1000) and silently drops the oldest beyond that. Its provisioning sets the argument's limit to 1000, and a full window must fit: send rate × 900 ÷ factor ≤ 1000. At 5 msg/s that needs a factor of 5 or more. Check these limits on our 4.3.1.9 install.
+- **ThingsBoard (tb-node 4.3.1.9, verified):** the default tenant profile allows 1000 points per rolling argument, and the script sees the newest 1000 beyond that, with no error. Provisioning sets each argument's "Max values" to 1000. A full window must fit: send rate × 900 ÷ factor ≤ 1000, so at 5 msg/s the factor must be 5 or more. At about 3100 points a script stopped, which we attribute to `TBEL_MAX_TOTAL_ARGS_SIZE` (100 000); this is an inference, so we stay at 1000.
+- **TBEL pitfalls (verified):** read a rolling argument with `foreach (p : temperature)`; `.values` and `.size()` fail. A script that errors three times is blocked for 60 s by default, so the script returns early when there are too few points.
+- **Grafana and Flux (verified, Grafana 12.4.16 and InfluxDB 2.7.12):** the shortest evaluation interval is 10 s; Grafana rejects 1, 5 and 15 s. The query ends with `|> group()`, or several Stations produce no alert result. The rule sets `noDataState: KeepLast` and a high `missingSeriesEvalsToResolve`, so a silent Station's firing Alarm keeps its state, as the minimum-fill rule requires.
+- **Not yet tested:** the Telegraf flush interval. At factor 60 the window is 15 s and must span 12 s, so Telegraf must flush every 1–2 s or Trend Alarms may not open. Also untested: Grafana file provisioning, raising a ThingsBoard Alarm from the slope, and three Parameters in one calculated field.
 - Measurement runs (60 s at factor 1) never fill the window, so they never open a Trend Alarm. Trend Alarms are shown in demo runs with the alarm Scenarios and a factor such as 60.
 - After startup, or after a gap long enough to empty the window, no Trend Alarm can open for 12 Scenario minutes. The alarm Scenarios start changing at minute 20, after the window has filled.
 - The turbidity spike may show as one Trend Alarm or two (the rise, then the fall), depending on whether an evaluation lands near the peak. Both are accepted.
