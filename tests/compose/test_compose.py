@@ -75,7 +75,7 @@ def test_ports_are_published_on_this_machine_only():
             assert port.get("host_ip") == "127.0.0.1", f"{name}: {port}"
 
 
-def test_the_backends_get_the_acceleration_factor():
+def test_thingsboard_and_grafana_get_the_acceleration_factor():
     services = all_services()
     for name in ("thingsboard", "grafana"):
         assert services[name]["environment"]["ACCELERATION_FACTOR"] == "1", name

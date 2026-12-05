@@ -32,7 +32,7 @@ Words to get right from day one:
 
 ## Prerequisites
 
-- **Docker** with the Compose plugin (v2+). ThingsBoard alone needs about 2–3 GB of RAM, so only one Backend runs at a time.
+- **Docker** Engine 25 or later with a current Compose plugin (tested with Engine 29 and Compose 5.7). ThingsBoard alone needs about 2–3 GB of RAM, so only one Backend runs at a time.
 - **[uv](https://docs.astral.sh/uv/)**. It installs the right Python (3.12) by itself, so you don't need to install Python.
 - Git, and a GitHub account with access to the repo.
 
@@ -92,7 +92,7 @@ Everything listens on this machine only:
 | Grafana | http://localhost:3000 | see `.env` |
 | InfluxDB | http://localhost:8086 | see `.env` |
 
-To play a Scenario faster than real life, set `ACCELERATION_FACTOR` (in `.env` or in your shell) and start the Backend again. Keep it at 1 for measurement runs.
+To play a Scenario faster than real life, set `ACCELERATION_FACTOR` (in `.env` or in your shell) and start the Backend again; ThingsBoard also needs provisioning again. Programs you run on your machine don't read `.env` by themselves: use `uv run --env-file .env`. Keep the factor at 1 for measurement runs.
 
 ## Repository layout
 

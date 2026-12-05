@@ -26,6 +26,7 @@ Design is settled. The uv workspace, the `contracts` package and the Compose sta
 - `docker compose --profile thingsboard up -d --wait` (or `--profile tig`): start another Backend. Stop the running one first.
 - `docker compose --profile '*' down`: stop everything. A plain `down` leaves the non-default profiles running.
 - `docker compose --profile tig down -v`: also delete that Backend's data.
+- `docker compose --profile '*' ps`: status. `docker compose --profile tig logs -f telegraf`: follow one service's logs.
 
 ## Workspace
 
@@ -62,7 +63,7 @@ slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams
 
 - Canonical Telemetry Message (adapters convert it per backend, e.g. ThingsBoard's `{"ts", "values"}`):
   `{"station_id": "st-01", "seq": 1234, "ts": <epoch ms UTC, real time>, "temperature": °C, "ph": pH, "turbidity": NTU}`
-- `ts` is always wall-clock time, even when a scenario is accelerated. For Trend Alarms the slope measured on real `ts` is divided by the acceleration factor before it is compared with the physical rate, and the window covers 15 min ÷ factor of real time; only physical values are shown. The simulator and every Backend read the factor from `ACCELERATION_FACTOR` (`.env`, default 1). Measurement runs use no acceleration.
+- `ts` is always wall-clock time, even when a scenario is accelerated. For Trend Alarms the slope measured on real `ts` is divided by the acceleration factor before it is compared with the physical rate, and the window covers 15 min ÷ factor of real time; only physical values are shown. The simulator and every Backend take the factor from `ACCELERATION_FACTOR` (default 1 in `.env`): list it on their Compose services, and run host processes with `uv run --env-file .env` (ADR 0003). Measurement runs use no acceleration.
 - Severity thresholds (identical in every backend; `config/thresholds.yaml` holds the starting values, and each backend offers runtime changes in its own tool). A value exactly on a threshold gets the milder Severity (compare with `>` and `<`); check rules against `config/severity-cases.yaml`:
 
   | Parameter | Compliant | Warning | Critical |
