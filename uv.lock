@@ -309,7 +309,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aiomqtt", specifier = ">=2.3,<3" },
+    { name = "aiomqtt", specifier = ">=2.5,<2.6" },
     { name = "contracts", editable = "contracts" },
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "pydantic", specifier = ">=2.10" },

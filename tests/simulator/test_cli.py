@@ -1,15 +1,22 @@
 import asyncio
+import signal
+import sys
+from pathlib import Path
 
 import pytest
 
 from contracts import SentRecord
+from simulator import cli
 from simulator.cli import main, parse_args
+
+REPOSITORY = Path(__file__).parents[2]
 
 
 @pytest.fixture(autouse=True)
 def clean_environment(monkeypatch):
     monkeypatch.delenv("ACCELERATION_FACTOR", raising=False)
     monkeypatch.delenv("NETWORK_PROFILE", raising=False)
+    monkeypatch.setattr(cli, "_in_container", lambda: False)
 
 
 @pytest.mark.parametrize(
@@ -32,6 +39,7 @@ def test_defaults_follow_the_pipeline_and_the_experiment_protocol(argv, variant,
 def test_the_environment_gives_the_acceleration_factor_and_network_profile(monkeypatch):
     monkeypatch.setenv("ACCELERATION_FACTOR", "60")
     monkeypatch.setenv("NETWORK_PROFILE", "degraded")
+    monkeypatch.setattr(cli, "_in_container", lambda: True)
 
     config = parse_args(["--backend", "tig", "--protocol", "mqtt"]).config
 
@@ -64,20 +72,29 @@ def test_bad_environment_values_are_refused(monkeypatch):
         parse_args(["--backend", "tig", "--protocol", "mqtt"])
 
 
-def test_a_run_writes_runs_id_sent_jsonl(tmp_path, http_server, capsys):
-    async def scenario():
-        async with http_server() as server:
+def test_on_the_host_a_network_profile_is_refused_as_nothing_would_be_emulated(monkeypatch, capsys):
+    monkeypatch.setenv("NETWORK_PROFILE", "4g")
+
+    with pytest.raises(SystemExit):
+        parse_args(["--backend", "tig", "--protocol", "mqtt"])
+
+    assert "nothing is emulated" in capsys.readouterr().err
+
+
+def test_a_run_writes_runs_id_sent_jsonl(tmp_path, fake_http, capsys):
+    async def exercise():
+        async with fake_http() as endpoint:
             argv = ["--backend", "custom", "--protocol", "http", "--host", "127.0.0.1"]
-            argv += ["--port", str(server.port), "--count", "2", "--rate", "50", "--linger", "0"]
+            argv += ["--port", str(endpoint.port), "--count", "2", "--rate", "50", "--linger", "0"]
             argv += ["--run-id", "demo", "--runs-dir", str(tmp_path)]
             # `main` has its own event loop, so it runs in a thread beside the server's.
             return await asyncio.to_thread(main, argv)
 
-    assert asyncio.run(scenario()) == 0
+    assert asyncio.run(exercise()) == 0
 
     lines = (tmp_path / "demo" / "sent.jsonl").read_text().splitlines()
     assert [SentRecord.model_validate_json(line).seq for line in lines] == [0, 1]
-    assert "2 sent, 0 failed" in capsys.readouterr().out
+    assert "2 attempted, 0 failed" in capsys.readouterr().out
 
 
 def test_failures_and_an_unreachable_backend_give_a_non_zero_exit(tmp_path):
@@ -86,3 +103,36 @@ def test_failures_and_an_unreachable_backend_give_a_non_zero_exit(tmp_path):
 
     assert main([*argv, "--protocol", "http", "--run-id", "a"]) == 1
     assert main([*argv, "--protocol", "mqtt", "--run-id", "b"]) == 1
+
+
+@pytest.mark.parametrize("stop", [signal.SIGTERM, signal.SIGHUP, signal.SIGINT])
+def test_a_stopped_process_logs_the_send_under_way(tmp_path, fake_http, stop):
+    async def exercise():
+        async with fake_http() as endpoint:
+            endpoint.fall_silent()
+            command = "from simulator.cli import main; raise SystemExit(main())"
+            argv = ["--backend", "tig", "--protocol", "http", "--host", "127.0.0.1"]
+            argv += ["--port", str(endpoint.port), "--run-id", "stopped"]
+            argv += ["--runs-dir", str(tmp_path)]
+            # A test runner started in the background may itself ignore these signals.
+            process = await asyncio.create_subprocess_exec(
+                sys.executable,
+                "-c",
+                command,
+                *argv,
+                cwd=REPOSITORY,
+                preexec_fn=lambda: signal.signal(stop, signal.SIG_DFL),
+            )
+            try:
+                async with asyncio.timeout(10):
+                    while not endpoint.received:
+                        await asyncio.sleep(0.01)
+                    process.send_signal(stop)
+                    return await process.wait()
+            finally:
+                if process.returncode is None:
+                    process.kill()
+
+    assert asyncio.run(exercise()) == 130
+    [line] = (tmp_path / "stopped" / "sent.jsonl").read_text().splitlines()
+    assert SentRecord.model_validate_json(line).error == "interrupted"

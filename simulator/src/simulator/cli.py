@@ -7,6 +7,7 @@ import os
 import signal
 import sys
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,12 +20,12 @@ from contracts import (
     check_acceleration_factor,
     sent_log_path,
 )
+from simulator.encoders import ENCODERS
 from simulator.run import RunConfig, Summary, run
 from simulator.scenario import Scenario, load_scenario
 from simulator.transports import SendError
 
 MQTT_PORT = 1883
-HTTP_PORTS = {"thingsboard": 8080, "custom": 8000, "tig": 8080}
 NETWORK_PROFILES = get_args(NetworkProfile)
 
 
@@ -42,18 +43,22 @@ def _positive_int(text: str) -> int:
     return value
 
 
-def _positive(text: str) -> float:
-    value = float(text)
-    if not (value > 0 and math.isfinite(value)):
-        raise argparse.ArgumentTypeError("must be a positive number")
-    return value
+def _number(accepts: Callable[[float], bool], complaint: str) -> Callable[[str], float]:
+    def number(text: str) -> float:
+        value = float(text)
+        if not (math.isfinite(value) and accepts(value)):
+            raise argparse.ArgumentTypeError(complaint)
+        return value
+
+    return number
 
 
-def _not_negative(text: str) -> float:
-    value = float(text)
-    if not (value >= 0 and math.isfinite(value)):
-        raise argparse.ArgumentTypeError("must be zero or more")
-    return value
+_positive = _number(lambda value: value > 0, "must be a positive number")
+_not_negative = _number(lambda value: value >= 0, "must be zero or more")
+
+
+def _in_container() -> bool:
+    return Path("/.dockerenv").exists()
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -103,6 +108,12 @@ def parse_args(argv: list[str] | None = None) -> Command:
     network_profile = os.environ.get("NETWORK_PROFILE", "ideal")
     if network_profile not in NETWORK_PROFILES:
         parser.error(f"NETWORK_PROFILE must be one of {', '.join(NETWORK_PROFILES)}")
+    # The sent-log records the profile, so it must not name one that was never applied (ADR 0004).
+    if network_profile != "ideal" and not _in_container():
+        parser.error(
+            f"NETWORK_PROFILE={network_profile} needs the containerised simulator: "
+            "on the host nothing is emulated"
+        )
     try:
         acceleration_factor = float(os.environ.get("ACCELERATION_FACTOR", "1"))
         check_acceleration_factor(acceleration_factor)
@@ -117,7 +128,7 @@ def parse_args(argv: list[str] | None = None) -> Command:
     except (OSError, ValueError) as error:
         parser.error(f"--scenario: {error}")
 
-    port = args.port or (MQTT_PORT if args.protocol == "mqtt" else HTTP_PORTS[args.backend])
+    port = args.port or (MQTT_PORT if args.protocol == "mqtt" else ENCODERS[args.backend].http_port)
     run_id = args.run_id or (
         f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{args.backend}-{args.protocol}-{variant}"
     )
@@ -139,12 +150,17 @@ def parse_args(argv: list[str] | None = None) -> Command:
 
 
 async def _run_until_stopped(command: Command) -> Summary:
-    """SIGTERM (`docker stop`) interrupts like Ctrl-C, so that sends under way are logged."""
+    """SIGTERM (`docker stop`) and SIGHUP (a closed terminal) interrupt like Ctrl-C, so that
+    sends under way are logged. Nothing can be done about SIGKILL.
+    """
     task = asyncio.current_task()
     loop = asyncio.get_running_loop()
     # Signal handlers can only be set from the main thread.
     if threading.current_thread() is threading.main_thread():
-        loop.add_signal_handler(signal.SIGTERM, task.cancel)
+        for signum in (signal.SIGTERM, signal.SIGHUP):
+            # `nohup` ignores SIGHUP to keep a run alive: leave it that way.
+            if signal.getsignal(signum) != signal.SIG_IGN:
+                loop.add_signal_handler(signum, task.cancel)
     return await run(command.config, command.scenario, command.log_path)
 
 
@@ -160,5 +176,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"simulator: interrupted; sent-log: {command.log_path}", file=sys.stderr)
         return 130
     rate = "" if summary.achieved_rate is None else f", {summary.achieved_rate:.2f}/s per Station"
-    print(f"{summary.sent} sent, {summary.failed} failed{rate}; sent-log: {command.log_path}")
+    counts = f"{summary.attempted} attempted, {summary.failed} failed"
+    print(f"{counts}{rate}; sent-log: {command.log_path}")
     return 1 if summary.failed else 0

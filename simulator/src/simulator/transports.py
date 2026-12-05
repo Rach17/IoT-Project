@@ -53,7 +53,7 @@ class HttpTransport:
 
     async def send(self, encoded: Encoded) -> None:
         try:
-            response = await self._client.post(encoded.http_path, content=encoded.payload)
+            response = await self._client.post(encoded.http_path, content=encoded.body)
         except httpx.HTTPError as error:
             raise SendError(f"{type(error).__name__}: {error}") from error
         if not response.is_success:
@@ -108,7 +108,7 @@ class MqttTransport:
         if client is None:
             raise SendError("not connected")
         try:
-            await client.publish(encoded.mqtt_topic, encoded.payload, qos=self._qos)
+            await client.publish(encoded.mqtt_topic, encoded.body, qos=self._qos)
         except aiomqtt.MqttCodeError as error:
             await self._disconnect(client)
             raise SendError(str(error)) from error
@@ -117,7 +117,8 @@ class MqttTransport:
 
     async def ready(self) -> None:
         """Connect, unless there is a live connection already."""
-        # aiomqtt has no public way to ask whether the connection was lost.
+        # aiomqtt has no public way to ask whether the connection was lost, or to close it
+        # after a failed connection. Its version is pinned for these two private attributes.
         if self._client is not None and self._client._disconnected.done():
             await self._disconnect(self._client)
         if self._client is None:
@@ -127,6 +128,8 @@ class MqttTransport:
             try:
                 await client.__aenter__()
             except aiomqtt.MqttError as error:
+                # aiomqtt leaves the socket open when no CONNACK comes.
+                client._client.disconnect()
                 raise SendError(f"cannot connect: {error}") from error
             self._client = client
 

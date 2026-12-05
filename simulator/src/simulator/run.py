@@ -2,7 +2,7 @@
 
 import asyncio
 import time
-from contextlib import AsyncExitStack, suppress
+from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
@@ -15,12 +15,16 @@ from contracts import (
     TelemetryMessage,
     Variant,
 )
-from simulator.encoders import Encoded, encode, mqtt_username
+from simulator.encoders import ENCODERS, Encoded
 from simulator.scenario import Scenario
 from simulator.station import Station
 from simulator.transports import TIMEOUT_S, HttpTransport, MqttTransport, SendError
 
 Transport = HttpTransport | MqttTransport
+
+_QOS: dict[Variant, int] = {"qos0": 0, "qos1": 1}
+# How late a send may be, in send intervals, and still keep its place in the schedule.
+_LATE_TOLERANCE = 0.1
 
 
 @dataclass(frozen=True)
@@ -43,11 +47,18 @@ class RunConfig:
 
 @dataclass
 class Summary:
-    sent: int = 0
+    attempted: int = 0  # every send that is in the sent-log
     failed: int = 0
-    # Of the slowest Station, in messages per second; below the asked rate if sends fell behind.
-    # None with a single message per Station.
+    # Of the slowest Station, in Telemetry Messages per second; below the asked rate if sends fell
+    # behind. None with a single one per Station.
     achieved_rate: float | None = None
+
+    def add_send(self, error: str | None) -> None:
+        self.attempted += 1
+        self.failed += error is not None
+
+    def add_station_rate(self, rate: float) -> None:
+        self.achieved_rate = min(rate, self.achieved_rate or rate)
 
 
 def _transport(config: RunConfig, station_id: str) -> Transport:
@@ -60,9 +71,9 @@ def _transport(config: RunConfig, station_id: str) -> Transport:
     return MqttTransport(
         config.host,
         config.port,
-        qos=int(config.variant.removeprefix("qos")),
+        qos=_QOS[config.variant],
         client_id=station_id,
-        username=mqtt_username(config.backend, station_id),
+        username=ENCODERS[config.backend].mqtt_username(station_id),
         timeout=config.timeout_s,
     )
 
@@ -82,17 +93,22 @@ class _SentLog:
             protocol=self.config.protocol,
             variant=self.config.variant,
             network_profile=self.config.network_profile,
-            bytes=len(encoded.payload),
+            bytes=len(encoded.body),
             ok=error is None,
             error=error,
         )
         self._file.write(record.model_dump_json() + "\n")
-        self.summary.sent += 1
-        self.summary.failed += error is not None
+        self.summary.add_send(error)
 
 
-async def _send(transport: Transport, message: TelemetryMessage, log: _SentLog) -> None:
-    encoded = encode(log.config.backend, message)
+async def _send(
+    transport: Transport, message: TelemetryMessage, log: _SentLog, not_ready: str | None
+) -> None:
+    """Send once and log the outcome. With `not_ready`, there is nothing to send on: log why."""
+    encoded = ENCODERS[log.config.backend].encode(message)
+    if not_ready is not None:
+        log.write(message, encoded, not_ready)
+        return
     try:
         await transport.send(encoded)
     except SendError as error:
@@ -114,30 +130,37 @@ async def _drive(
     """Send one Station's Telemetry Messages, the first one at `start` on the loop's clock.
 
     `ts` is stamped just before the send, so a Station that has fallen behind does not count its
-    waiting as End-to-end Latency.
+    waiting as End-to-end Latency. A late send also moves the rest of the schedule, so that lost
+    time is not made up in a burst.
     """
     loop = asyncio.get_running_loop()
-    first = last = start
+    interval = 1 / config.rate
+    due = first = last = start
     async with asyncio.TaskGroup() as publishes:
         for seq in range(config.count):
-            await asyncio.sleep(max(0.0, start + seq / config.rate - loop.time()))
-            # Before `ts`, so that connecting again is not counted. A failure shows in `send`.
-            with suppress(SendError):
+            await asyncio.sleep(max(0.0, due - loop.time()))
+            # Before `ts`, so that connecting again is not counted.
+            not_ready = None
+            try:
                 await transport.ready()
+            except SendError as error:
+                not_ready = str(error)
             message = station.next_message(
                 elapsed_s=seq / config.rate, ts=time.time_ns() // 1_000_000
             )
             last = loop.time()
             if seq == 0:
                 first = last
-            send = _send(transport, message, log)
+            if last - due > _LATE_TOLERANCE * interval:
+                due = last
+            due += interval
+            send = _send(transport, message, log, not_ready)
             if transport.overlapping:
                 publishes.create_task(send)
             else:
                 await send
     if config.count > 1:
-        rate = (config.count - 1) / (last - first)
-        log.summary.achieved_rate = min(rate, log.summary.achieved_rate or rate)
+        log.summary.add_station_rate((config.count - 1) / (last - first))
 
 
 async def run(config: RunConfig, scenario: Scenario, log_path: Path) -> Summary:

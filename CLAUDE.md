@@ -12,7 +12,7 @@ University IoT module project (5 people, 5 days): simulated water-quality sensor
 
 ## Current state
 
-Design is settled. The uv workspace, the `contracts` package and the Compose stack exist. The simulator has its Sensors (`sensors.py`), Scenario engine (`scenario.py`, files in `scenarios/`), `Station` (`station.py`), encoders, transports, run loop and `simulator` CLI, but no container or network emulation yet. ThingsBoard encoding assumes each device's access token is its `station_id`. The Custom (8000) and TIG (8080) HTTP ports are the CLI's assumption until those services exist. A Station's Readings repeat exactly only if `elapsed_s` is the scheduled send time (`seq / rate`), not a clock reading. The other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
+Design is settled. The uv workspace, the `contracts` package and the Compose stack exist. The simulator has its Sensors (`sensors.py`), Scenario engine (`scenario.py`, files in `scenarios/`), `Station` (`station.py`), encoders, transports, run loop and `simulator` CLI, but no container or network emulation yet. ThingsBoard encoding assumes each Station's access token is its `station_id`. The Custom (8000) and TIG (8080) HTTP ports are the CLI's assumption until those services exist. A Station's Readings repeat exactly only if `elapsed_s` is the scheduled send time (`seq / rate`), not a clock reading. The other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
 
 ## Commands
 
@@ -34,7 +34,7 @@ Design is settled. The uv workspace, the `contracts` package and the Compose sta
 
 uv workspace: members `contracts/` (shared contract, depended on by all others), `simulator/`, `backends/custom/` (package `custom_backend`) and `bench/`, each with code in `src/<module>/`. All tests live in the root `tests/<module>/` (and `tests/compose/`, which checks `docker-compose.yml` and needs the Docker CLI), never inside a member: pytest runs in importlib mode, and a test path starting with a member's directory name (e.g. `contracts/tests/...`) shadows the installed package of the same name.
 
-## Agreed stack (so far only the Compose services exist)
+## Agreed stack (so far only the Compose services and the simulator's senders exist)
 
 - Python 3.12 managed by **uv**, with **ruff** for linting and **pytest** for tests.
 - One `docker-compose.yml` at the root, with Compose **profiles** so only one backend runs at a time. ThingsBoard needs ~2–3 GB and the dev machine has 15 GB.
