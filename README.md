@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile, but no Backend processes them yet, and the other components are still stubs. Each step has a GitHub issue.
+> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile, and ThingsBoard, once provisioned, stores them. No Backend raises Alarms yet, and the other components are still stubs. Each step has a GitHub issue.
 
 ## Read these first
 
@@ -59,6 +59,7 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Unit tests | `uv run pytest` |
 | One test | `uv run pytest tests/simulator/test_smoke.py::test_package_imports` |
 | Integration tests (need the Docker daemon; some need services up) | `uv run pytest -m integration` |
+| ThingsBoard ingestion test (ThingsBoard up) | `uv run pytest -m integration tests/thingsboard_backend` |
 | Add a dependency to one package | `uv add --package simulator aiomqtt` |
 | Add a dev tool | `uv add --dev <tool>` |
 | Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |
@@ -73,6 +74,7 @@ There is one `docker-compose.yml`, with one profile per Backend. `.env` sets the
 |---|---|
 | Start the Custom Backend | `docker compose up -d --wait` |
 | Start ThingsBoard | `docker compose --profile thingsboard up -d --wait` |
+| Provision ThingsBoard (after each start with a new database or a new `ACCELERATION_FACTOR`) | `uv run --env-file .env thingsboard-provision` |
 | Start TIG | `docker compose --profile tig up -d --wait` |
 | Stop, keeping the data | `docker compose --profile '*' down` |
 | Delete one Backend's data | `docker compose --profile tig down -v` |
@@ -82,6 +84,8 @@ There is one `docker-compose.yml`, with one profile per Backend. `.env` sets the
 **Run one Backend at a time, and stop it before starting another.** Stop with `--profile '*'`: a plain `docker compose down` only stops the default profile, and leaves TIG or ThingsBoard running.
 
 `--wait` returns once every service is healthy. ThingsBoard creates its database on the first start, which takes about 3 minutes (about 1 minute afterwards). If that first start is interrupted or fails, delete its data and start again.
+
+**ThingsBoard needs provisioning** before a run: `thingsboard-provision` logs in as the tenant administrator and creates the devices `st-01` to `st-50` (the access token of each is its station id), with the `Station` device profile, in the `Water quality` Customer. It writes the starting thresholds from `config/thresholds.yaml`, and `ACCELERATION_FACTOR`, as server attributes of that Customer: change a threshold at runtime there. Running it again changes nothing, except that it writes the starting thresholds again over any runtime change.
 
 Everything listens on this machine only:
 
@@ -104,7 +108,7 @@ The Network Profiles (ideal; 4g: 50 ms ±10, 0.5 % loss; degraded: 200 ms, 5 % l
 
 The sent-log lands in `./runs/<id>/`, owned by whoever owns `./runs` (create it first, or it belongs to root). The round trip of a ping is the profile's one-way delay, as replies are not delayed.
 
-To play a Scenario faster than real life, set `ACCELERATION_FACTOR` (in `.env` or in your shell) and start the Backend again; ThingsBoard also needs provisioning again. Programs you run on your machine don't read `.env` by themselves: use `uv run --env-file .env`. Keep the factor at 1 for measurement runs.
+To play a Scenario faster than real life, set `ACCELERATION_FACTOR` (in `.env` or in your shell) and start the Backend again; ThingsBoard also needs `thingsboard-provision` again. Programs you run on your machine don't read `.env` by themselves: use `uv run --env-file .env`. Keep the factor at 1 for measurement runs.
 
 ## Repository layout
 
@@ -115,7 +119,7 @@ docker-compose.yml    every Backend's services, one profile per Backend (.env: d
 contracts/            shared contract: Telemetry Message model and JSON Schema, thresholds rules, topics/paths, sent-log record
 simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI, container with netem
 backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, dashboard
-backends/thingsboard/ rule chains, dashboards, provisioning script (planned)
+backends/thingsboard/ ThingsBoard Backend (Python package `thingsboard_backend`): provisioning script; rule chains and dashboards (planned)
 backends/tig/         Telegraf, InfluxDB and Grafana provisioning (only a placeholder Telegraf config so far)
 bench/                latency client, pcap analysis, docker-stats sampler, charts
 tests/                all tests, one folder per package (tests/contracts/, ...) and tests/compose/

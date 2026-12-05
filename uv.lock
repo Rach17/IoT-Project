@@ -8,6 +8,7 @@ members = [
     "contracts",
     "custom-backend",
     "simulator",
+    "thingsboard-backend",
     "water-quality-iot",
 ]
 
@@ -317,6 +318,21 @@ requires-dist = [
 ]
 
 [[package]]
+name = "thingsboard-backend"
+version = "0.1.0"
+source = { editable = "backends/thingsboard" }
+dependencies = [
+    { name = "contracts" },
+    { name = "httpx" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "contracts", editable = "contracts" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -346,6 +362,7 @@ dependencies = [
     { name = "contracts" },
     { name = "custom-backend" },
     { name = "simulator" },
+    { name = "thingsboard-backend" },
 ]
 
 [package.dev-dependencies]
@@ -360,6 +377,7 @@ requires-dist = [
     { name = "contracts", editable = "contracts" },
     { name = "custom-backend", editable = "backends/custom" },
     { name = "simulator", editable = "simulator" },
+    { name = "thingsboard-backend", editable = "backends/thingsboard" },
 ]
 
 [package.metadata.requires-dev]
