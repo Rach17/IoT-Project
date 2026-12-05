@@ -1,0 +1,167 @@
+# One profile per Backend; .env chooses the default one. See README.md for the commands.
+# Pin every image to an exact version, so that measurements can be reproduced.
+#
+# Versions are the most settled release that still gets fixes, not simply the newest (as of
+# 2026-12): ThingsBoard 4.3 long-term support with the PostgreSQL its docs use, Mosquitto 2.0,
+# Grafana 12.4 (extended support). Telegraf only fixes its newest line. InfluxDB 2.7 is the one
+# the design names, though its vendor now supports 2.9 and later.
+
+name: water-quality
+
+# Checks run often only while a container starts: their processes count in the CPU use we measure.
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 60s
+  start_interval: 2s
+
+# The install and the server must be the same version.
+x-thingsboard-image: &thingsboard-image thingsboard/tb-node:4.3.1.9
+
+x-thingsboard-datasource: &thingsboard-datasource
+  SPRING_DATASOURCE_URL: jdbc:postgresql://thingsboard-db:5432/thingsboard
+  SPRING_DATASOURCE_USERNAME: postgres
+  SPRING_DATASOURCE_PASSWORD: ${THINGSBOARD_DB_PASSWORD}
+
+services:
+  # ThingsBoard Backend.
+  thingsboard-db:
+    image: postgres:18.7-alpine
+    profiles: [thingsboard]
+    environment:
+      POSTGRES_DB: thingsboard
+      POSTGRES_PASSWORD: ${THINGSBOARD_DB_PASSWORD}
+    # PostgreSQL 18 keeps its data in a subdirectory of this one.
+    volumes: ["thingsboard-db-data:/var/lib/postgresql"]
+    healthcheck:
+      <<: *healthcheck
+      # Over TCP: during first-time setup Postgres answers on its Unix socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "thingsboard"]
+
+  # Creates the schema, with ThingsBoard's demo accounts, on the first start; then does nothing.
+  thingsboard-install:
+    image: *thingsboard-image
+    profiles: [thingsboard]
+    # The marker lives beside the database in the same volume, so removing one removes both.
+    user: root
+    volumes: ["thingsboard-db-data:/state"]
+    environment:
+      <<: *thingsboard-datasource
+    command:
+      - bash
+      - -c
+      - |
+        if [ -f /state/schema-installed ]; then exit 0; fi
+        INSTALL_TB=true LOAD_DEMO=true start-tb-node.sh && touch /state/schema-installed
+    depends_on:
+      thingsboard-db: {condition: service_healthy}
+
+  thingsboard:
+    image: *thingsboard-image
+    profiles: [thingsboard]
+    ports:
+      - "127.0.0.1:8080:8080" # web UI, REST and HTTP transport
+      - "127.0.0.1:1883:1883" # MQTT transport
+    environment:
+      <<: *thingsboard-datasource
+      TB_SERVICE_ID: tb-ce-node
+      TB_QUEUE_TYPE: in-memory
+      ACCELERATION_FACTOR: ${ACCELERATION_FACTOR}
+    depends_on:
+      thingsboard-install: {condition: service_completed_successfully}
+    healthcheck:
+      <<: *healthcheck
+      start_period: 5m
+      # The image has no curl or wget. Healthy: the web server answers and MQTT accepts.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          && printf 'GET / HTTP/1.0\r\n\r\n' >&3
+          && head -n 1 <&3 | grep -q ' 200'
+          && exec 4<>/dev/tcp/127.0.0.1/1883
+
+  # Shared by the Custom and TIG Backends.
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    profiles: [custom, tig]
+    ports: ["127.0.0.1:1883:1883"]
+    volumes: ["./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
+
+  # Custom Backend. Its application service arrives with its code (issue #11).
+  custom-db:
+    image: postgres:17.12-alpine
+    profiles: [custom]
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_DB: ${CUSTOM_DB_NAME}
+      POSTGRES_USER: ${CUSTOM_DB_USER}
+      POSTGRES_PASSWORD: ${CUSTOM_DB_PASSWORD}
+    volumes: ["custom-db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      <<: *healthcheck
+      # Over TCP: during first-time setup Postgres answers on its Unix socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+
+  # TIG Backend.
+  influxdb:
+    image: influxdb:2.7.12-alpine
+    profiles: [tig]
+    ports: ["127.0.0.1:8086:8086"]
+    environment:
+      # Used on the first start only, to create the user, organisation, bucket and token.
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${TIG_ADMIN_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${TIG_ADMIN_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - influxdb-config:/etc/influxdb2
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "influx", "ping"]
+
+  telegraf:
+    image: telegraf:1.40.4-alpine
+    profiles: [tig]
+    volumes: ["./backends/tig/telegraf.conf:/etc/telegraf/telegraf.conf:ro"]
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      influxdb: {condition: service_healthy}
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/"]
+
+  grafana:
+    image: grafana/grafana:12.4.16
+    profiles: [tig]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${TIG_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${TIG_ADMIN_PASSWORD}
+      # No downloads or calls home: they would change what runs and add traffic to measurements.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      ACCELERATION_FACTOR: ${ACCELERATION_FACTOR}
+    volumes: ["grafana-data:/var/lib/grafana"]
+    depends_on:
+      influxdb: {condition: service_healthy}
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+
+volumes:
+  thingsboard-db-data:
+  custom-db-data:
+  influxdb-data:
+  influxdb-config:
+  grafana-data:
