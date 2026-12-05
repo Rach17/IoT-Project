@@ -43,6 +43,10 @@ def test_every_field_is_required(field):
         {"ts": 1_796_000_000.5},
         {"ts": 1_796_000_000_000.0},
         {"ts": "1796000000000"},
+        {"ts": 1_796_000_000},  # seconds
+        {"ts": 1_796_000_000_000_000},  # microseconds
+        {"ts": 10**12 - 1},
+        {"ts": 10**13},
         {"ph": -0.1},
         {"ph": 14.1},
         {"turbidity": -0.1},
@@ -67,6 +71,8 @@ def test_non_finite_reading_is_rejected(field, value):
     [
         {"station_id": "st-123"},
         {"seq": 0},
+        {"ts": 10**12},
+        {"ts": 10**13 - 1},
         {"ph": 0},
         {"ph": 14},
         {"turbidity": 0},

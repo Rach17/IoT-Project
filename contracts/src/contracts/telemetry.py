@@ -7,7 +7,10 @@ from pydantic import BaseModel, ConfigDict, Field
 # Shared with the sent-log, which identifies Telemetry Messages by these.
 StationId = Annotated[str, Field(pattern=r"^st-[0-9]{2,}$")]
 Seq = Annotated[int, Field(ge=0)]
-EpochMillis = Annotated[int, Field(description="Epoch milliseconds UTC, wall-clock time")]
+# Exactly 13 digits (2001 to 2286), so a time given in seconds or microseconds is caught.
+EpochMillis = Annotated[
+    int, Field(ge=10**12, lt=10**13, description="Epoch milliseconds UTC, wall-clock time")
+]
 
 
 class TelemetryMessage(BaseModel):
