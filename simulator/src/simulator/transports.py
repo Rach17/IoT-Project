@@ -117,8 +117,9 @@ class MqttTransport:
 
     async def ready(self) -> None:
         """Connect, unless there is a live connection already."""
-        # aiomqtt has no public way to ask whether the connection was lost, or to close it
-        # after a failed connection. Its version is pinned for these two private attributes.
+        # Two private attributes, so aiomqtt's version is pinned. The public ways cost more:
+        # noticing a loss takes a task per Station iterating `messages`, and closing after a
+        # failed connection with `__aexit__` waits for one more timeout.
         if self._client is not None and self._client._disconnected.done():
             await self._disconnect(self._client)
         if self._client is None:

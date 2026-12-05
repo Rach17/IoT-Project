@@ -102,8 +102,9 @@ def test_sends_cut_off_by_an_interruption_are_logged(tmp_path, fake_for, config)
         async with fake_for(config.protocol) as endpoint:
             endpoint.fall_silent()
             task = asyncio.create_task(run(replace(config, port=endpoint.port), STILL, log))
-            while not endpoint.received:
-                await asyncio.sleep(0.01)
+            async with asyncio.timeout(5):  # fail, not hang, if the run died
+                while not endpoint.received:
+                    await asyncio.sleep(0.01)
             task.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await task
@@ -154,8 +155,9 @@ def test_a_failed_reconnection_is_logged_with_its_cause_and_leaves_no_socket_ope
     async def exercise():
         async with fake_broker() as broker:
             task = asyncio.create_task(run(replace(config, port=broker.port), STILL, log))
-            while not broker.received:
-                await asyncio.sleep(0.005)
+            async with asyncio.timeout(5):  # fail, not hang, if the run died
+                while not broker.received:
+                    await asyncio.sleep(0.005)
             broker.connack = False
             broker.writers[0].close()
             await task

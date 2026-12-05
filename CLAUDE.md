@@ -80,7 +80,7 @@ slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams
 
 ## Experiment protocol
 
-Each run sends 300 messages at 5 msg/s from 1 station with the nominal scenario, repeated 3 times, across 3 backends × protocol variants × 3 Network Profiles. Report latency (p50/p95/p99/max), loss (gaps in `seq`), bytes per message and backend CPU/RAM. The load test (1, 10, 50 stations) runs on the ideal profile with MQTT QoS 1 and HTTP keep-alive only.
+Each run sends 300 messages at 5 msg/s from 1 station with the nominal scenario, repeated 3 times, across 3 backends × protocol variants × 3 Network Profiles. Report latency (p50/p95/p99/max), loss (sent count minus what the Backend holds, ADR 0005), bytes per message and backend CPU/RAM. The load test (1, 10, 50 stations) runs on the ideal profile with MQTT QoS 1 and HTTP keep-alive only.
 
 ## Team split
 

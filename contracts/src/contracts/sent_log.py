@@ -21,8 +21,8 @@ VARIANTS: dict[Protocol, tuple[Variant, ...]] = {
 class SentRecord(BaseModel):
     """One line of `runs/<id>/sent.jsonl`.
 
-    Latency is computed from `ts` and loss from gaps in `seq`. `ok` and `error` tell a send that
-    failed apart from a message lost on the way.
+    Latency is computed from `ts`. `ok` says whether the send was confirmed at the sender and
+    `error` why not: neither proves that the message was delivered or lost (ADR 0005).
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)

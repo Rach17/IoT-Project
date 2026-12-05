@@ -23,6 +23,7 @@ The cost is that a Station that has been held up offers less than the asked rate
 
 - Under the degraded profile, HTTP runs offer less load than MQTT runs. Compare their resource use with that in mind.
 - The sent-log gets its line when a send ends. Interrupting the simulator (Ctrl-C, SIGTERM, SIGHUP) logs the sends under way as `interrupted`; SIGKILL loses their lines, although they may have arrived.
-- `ok: false` means not confirmed, not necessarily not delivered: a publish whose `PUBACK` timed out may still have arrived. Loss is counted from what the Backend holds.
+- `ok` does not say what arrived. A publish whose `PUBACK` timed out may still be delivered (`ok: false`), and a QoS 0 publish may be lost after it was written (`ok: true`).
+- Loss is therefore Stations × count, minus the distinct (`station_id`, `seq`) the Backend holds. Gaps in `seq` alone miss what was lost at the end of a run. A run that was interrupted or killed is run again.
 - With several Stations, their schedules are spread over one send interval, not started in the same instant.
 - Readings do not depend on lateness: a Station's Scenario time is still `seq / rate`.
