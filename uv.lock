@@ -212,10 +212,16 @@ version = "0.1.0"
 source = { editable = "simulator" }
 dependencies = [
     { name = "contracts" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "contracts", editable = "contracts" }]
+requires-dist = [
+    { name = "contracts", editable = "contracts" },
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "pyyaml", specifier = ">=6" },
+]
 
 [[package]]
 name = "typing-extensions"

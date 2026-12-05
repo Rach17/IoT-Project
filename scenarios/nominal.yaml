@@ -1,0 +1,18 @@
+# Healthy water: only the daily cycle. Everything stays Compliant and no Alarm opens. The
+# measurement runs use this Scenario.
+#
+# Times are physical (Scenario) time; ACCELERATION_FACTOR decides how fast they pass.
+# `diurnal` is a cosine around `baseline`, highest at `peak_hour`.
+
+start_hour: 9 # hour of day when the run starts
+
+temperature: # °C
+  baseline: 20.0
+  diurnal: {amplitude: 2.0, peak_hour: 15}
+
+ph: # photosynthesis raises it in the afternoon
+  baseline: 7.4
+  diurnal: {amplitude: 0.15, peak_hour: 15}
+
+turbidity: # NTU
+  baseline: 2.0

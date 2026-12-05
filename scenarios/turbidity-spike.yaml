@@ -1,0 +1,25 @@
+# A sudden turbidity spike, such as runoff after heavy rain. A Threshold Alarm goes Warning,
+# Critical (82 NTU at the peak), Warning and clears. The fast rise also opens a Trend Alarm, at
+# almost the same moment as the Threshold Alarm, and so does the fast fall (ADR 0003).
+# Temperature and pH behave as in nominal.yaml.
+#
+# The spike starts 20 min into the Scenario and is over 50 min later: with
+# ACCELERATION_FACTOR=60, from 20 s to 70 s of real time.
+#
+# Events: `step` (at_minutes, delta), `ramp` (at_minutes, over_minutes, delta) and
+# `spike` (at_minutes, rise_minutes, fall_minutes, delta). Their effects add up.
+
+start_hour: 9
+
+temperature:
+  baseline: 20.0
+  diurnal: {amplitude: 2.0, peak_hour: 15}
+
+ph:
+  baseline: 7.4
+  diurnal: {amplitude: 0.15, peak_hour: 15}
+
+turbidity:
+  baseline: 2.0
+  events:
+    - {type: spike, at_minutes: 20, rise_minutes: 5, fall_minutes: 45, delta: 80.0}

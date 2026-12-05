@@ -96,7 +96,7 @@ def classify(parameter: Parameter, value: float, thresholds: Thresholds) -> Seve
     return Severity.COMPLIANT
 
 
-def _check_acceleration_factor(acceleration_factor: float) -> None:
+def check_acceleration_factor(acceleration_factor: float) -> None:
     if not (math.isfinite(acceleration_factor) and acceleration_factor > 0):
         raise ValueError(
             f"Acceleration Factor must be positive and finite, got {acceleration_factor}"
@@ -105,7 +105,7 @@ def _check_acceleration_factor(acceleration_factor: float) -> None:
 
 def trend_window_seconds(thresholds: Thresholds, *, acceleration_factor: float) -> float:
     """Real time covered by the sliding window of a Trend Alarm."""
-    _check_acceleration_factor(acceleration_factor)
+    check_acceleration_factor(acceleration_factor)
     return thresholds.trend_window_minutes * 60 / acceleration_factor
 
 
@@ -121,6 +121,6 @@ def exceeds_trend_rate(
     The measured slope is brought back to the physical one before it is compared, so only
     physical values need to be shown.
     """
-    _check_acceleration_factor(acceleration_factor)
+    check_acceleration_factor(acceleration_factor)
     physical_per_hour = measured_per_hour / acceleration_factor
     return abs(physical_per_hour) > thresholds.of(parameter).trend_per_hour
