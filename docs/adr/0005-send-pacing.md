@@ -19,5 +19,6 @@ The cost is that a Station that has fallen behind offers less than the asked rat
 ## Consequences
 
 - Under the degraded profile, HTTP runs offer less load than MQTT runs. Compare their resource use with that in mind.
+- `ok: false` means not confirmed, not necessarily not delivered: a publish whose `PUBACK` timed out may still have arrived. Loss is counted from what the Backend holds.
 - With several Stations, their schedules are spread over one send interval, not started in the same instant.
 - Readings do not depend on lateness: a Station's Scenario time is still `seq / rate`.

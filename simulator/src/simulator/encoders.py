@@ -2,11 +2,8 @@
 
 import json
 from dataclasses import dataclass
-from typing import Literal
 
-from contracts import TelemetryMessage, routes
-
-Backend = Literal["thingsboard", "custom", "tig"]
+from contracts import Backend, TelemetryMessage, routes
 
 
 @dataclass(frozen=True)

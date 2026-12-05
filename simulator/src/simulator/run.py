@@ -2,13 +2,20 @@
 
 import asyncio
 import time
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from contracts import SentRecord, TelemetryMessage
-from simulator.encoders import Backend, Encoded, encode, mqtt_username
+from contracts import (
+    Backend,
+    NetworkProfile,
+    Protocol,
+    SentRecord,
+    TelemetryMessage,
+    Variant,
+)
+from simulator.encoders import Encoded, encode, mqtt_username
 from simulator.scenario import Scenario
 from simulator.station import Station
 from simulator.transports import TIMEOUT_S, HttpTransport, MqttTransport, SendError
@@ -19,8 +26,8 @@ Transport = HttpTransport | MqttTransport
 @dataclass(frozen=True)
 class RunConfig:
     backend: Backend
-    protocol: str  # "mqtt" or "http"
-    variant: str  # "qos0", "qos1", "keepalive" or "new_connection"
+    protocol: Protocol
+    variant: Variant
     host: str
     port: int
     rate: float = 5.0  # Telemetry Messages per second and Station
@@ -28,7 +35,7 @@ class RunConfig:
     count: int = 300  # Telemetry Messages per Station
     seed: int = 0
     acceleration_factor: float = 1.0
-    network_profile: str = "ideal"
+    network_profile: NetworkProfile = "ideal"
     timeout_s: float = TIMEOUT_S
     # Time left after the last send for held or resent packets to leave (ADR 0004).
     linger_s: float = 5.0
@@ -90,6 +97,10 @@ async def _send(transport: Transport, message: TelemetryMessage, log: _SentLog) 
         await transport.send(encoded)
     except SendError as error:
         log.write(message, encoded, str(error))
+    except Exception as error:
+        # A bug, which stops the run, but the send was tried and belongs in the sent-log.
+        log.write(message, encoded, repr(error))
+        raise
     except asyncio.CancelledError:
         log.write(message, encoded, "interrupted")
         raise
@@ -110,6 +121,9 @@ async def _drive(
     async with asyncio.TaskGroup() as publishes:
         for seq in range(config.count):
             await asyncio.sleep(max(0.0, start + seq / config.rate - loop.time()))
+            # Before `ts`, so that connecting again is not counted. A failure shows in `send`.
+            with suppress(SendError):
+                await transport.ready()
             message = station.next_message(
                 elapsed_s=seq / config.rate, ts=time.time_ns() // 1_000_000
             )
@@ -134,7 +148,7 @@ async def run(config: RunConfig, scenario: Scenario, log_path: Path) -> Summary:
         raise FileExistsError(f"{log_path} already exists")
     station_ids = [f"st-{number:02d}" for number in range(1, config.stations + 1)]
     async with AsyncExitStack() as stack:
-        # Connect everything first, so that connecting is not part of the schedule.
+        # MQTT connects here, before the schedule starts. HTTP connects with its first request.
         transports = [
             await stack.enter_async_context(_transport(config, station_id))
             for station_id in station_ids

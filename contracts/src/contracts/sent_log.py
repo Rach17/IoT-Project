@@ -7,7 +7,15 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from contracts.telemetry import EpochMillis, Seq, StationId
 
-_VARIANTS = {"mqtt": {"qos0", "qos1"}, "http": {"keepalive", "new_connection"}}
+Backend = Literal["thingsboard", "custom", "tig"]
+Protocol = Literal["mqtt", "http"]
+Variant = Literal["qos0", "qos1", "keepalive", "new_connection"]
+NetworkProfile = Literal["ideal", "4g", "degraded"]
+# The variants of each protocol; the first is the one used when none is asked for.
+VARIANTS: dict[Protocol, tuple[Variant, ...]] = {
+    "mqtt": ("qos1", "qos0"),
+    "http": ("keepalive", "new_connection"),
+}
 
 
 class SentRecord(BaseModel):
@@ -22,17 +30,17 @@ class SentRecord(BaseModel):
     station_id: StationId
     seq: Seq
     ts: EpochMillis
-    backend: Literal["thingsboard", "custom", "tig"]
-    protocol: Literal["mqtt", "http"]
-    variant: Literal["qos0", "qos1", "keepalive", "new_connection"]
-    network_profile: Literal["ideal", "4g", "degraded"]
+    backend: Backend
+    protocol: Protocol
+    variant: Variant
+    network_profile: NetworkProfile
     bytes: int = Field(ge=0, description="Size of the encoded Telemetry Message")
     ok: bool
     error: str | None = None
 
     @model_validator(mode="after")
     def _fields_agree(self) -> Self:
-        if self.variant not in _VARIANTS[self.protocol]:
+        if self.variant not in VARIANTS[self.protocol]:
             raise ValueError(f"{self.variant!r} is not a variant of {self.protocol}")
         if self.ok and self.error is not None:
             raise ValueError("a successful send has no error")

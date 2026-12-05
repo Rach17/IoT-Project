@@ -18,6 +18,7 @@ class FakeServer:
         self.status = 204
         self.acknowledge = True
         self.delay = 0.0
+        self.writers: list[asyncio.StreamWriter] = []
 
 
 async def _http(fake: FakeServer, reader, writer) -> None:
@@ -78,6 +79,7 @@ async def _serve(handler):
 
     async def on_connect(reader, writer):
         fake.connections += 1
+        fake.writers.append(writer)
         try:
             await handler(fake, reader, writer)
         except (asyncio.IncompleteReadError, ConnectionError):

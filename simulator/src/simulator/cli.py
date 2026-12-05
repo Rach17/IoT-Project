@@ -4,23 +4,28 @@ import argparse
 import asyncio
 import math
 import os
+import signal
 import sys
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import get_args
 
-from contracts import SentRecord, check_acceleration_factor, sent_log_path
-from simulator.encoders import Backend
-from simulator.run import RunConfig, run
+from contracts import (
+    VARIANTS,
+    Backend,
+    NetworkProfile,
+    check_acceleration_factor,
+    sent_log_path,
+)
+from simulator.run import RunConfig, Summary, run
 from simulator.scenario import Scenario, load_scenario
 from simulator.transports import SendError
 
-# The first of each protocol is its default.
-VARIANTS = {"mqtt": ("qos1", "qos0"), "http": ("keepalive", "new_connection")}
 MQTT_PORT = 1883
 HTTP_PORTS = {"thingsboard": 8080, "custom": 8000, "tig": 8080}
-NETWORK_PROFILES = get_args(SentRecord.model_fields["network_profile"].annotation)
+NETWORK_PROFILES = get_args(NetworkProfile)
 
 
 @dataclass(frozen=True)
@@ -44,6 +49,13 @@ def _positive(text: str) -> float:
     return value
 
 
+def _not_negative(text: str) -> float:
+    value = float(text)
+    if not (value >= 0 and math.isfinite(value)):
+        raise argparse.ArgumentTypeError("must be zero or more")
+    return value
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="simulator",
@@ -57,7 +69,12 @@ def _parser() -> argparse.ArgumentParser:
         choices=[variant for variants in VARIANTS.values() for variant in variants],
         help="default: qos1 for MQTT, keepalive for HTTP",
     )
-    parser.add_argument("--rate", type=_positive, default=RunConfig.rate, help="per Station, in/s")
+    parser.add_argument(
+        "--rate",
+        type=_positive,
+        default=RunConfig.rate,
+        help="Telemetry Messages per second and Station",
+    )
     parser.add_argument("--stations", type=_positive_int, default=RunConfig.stations)
     parser.add_argument("--count", type=_positive_int, default=RunConfig.count, help="per Station")
     parser.add_argument("--scenario", default="nominal", help="name in scenarios/, or a file")
@@ -65,7 +82,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--host", default="localhost")
     parser.add_argument("--port", type=_positive_int, help="default: the Backend's usual port")
     parser.add_argument(
-        "--linger", type=float, default=RunConfig.linger_s, help="seconds to wait before exiting"
+        "--linger",
+        type=_not_negative,
+        default=RunConfig.linger_s,
+        help="seconds to wait before exiting",
     )
     parser.add_argument("--run-id", help="default: the start time and the Pipeline")
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
@@ -118,15 +138,25 @@ def parse_args(argv: list[str] | None = None) -> Command:
     return Command(config, scenario, sent_log_path(run_id, args.runs_dir))
 
 
+async def _run_until_stopped(command: Command) -> Summary:
+    """SIGTERM (`docker stop`) interrupts like Ctrl-C, so that sends under way are logged."""
+    task = asyncio.current_task()
+    loop = asyncio.get_running_loop()
+    # Signal handlers can only be set from the main thread.
+    if threading.current_thread() is threading.main_thread():
+        loop.add_signal_handler(signal.SIGTERM, task.cancel)
+    return await run(command.config, command.scenario, command.log_path)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Exit code 0 only if every Telemetry Message was sent."""
     command = parse_args(argv)
     try:
-        summary = asyncio.run(run(command.config, command.scenario, command.log_path))
+        summary = asyncio.run(_run_until_stopped(command))
     except (SendError, FileExistsError) as error:
         print(f"simulator: {error}", file=sys.stderr)
         return 1
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, asyncio.CancelledError):
         print(f"simulator: interrupted; sent-log: {command.log_path}", file=sys.stderr)
         return 130
     rate = "" if summary.achieved_rate is None else f", {summary.achieved_rate:.2f}/s per Station"

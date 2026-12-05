@@ -89,3 +89,18 @@ def test_mqtt_reports_an_unreachable_broker_on_entry():
 
     with pytest.raises(SendError):
         asyncio.run(scenario())
+
+
+def test_mqtt_connects_again_after_a_lost_connection_without_losing_the_next_message(mqtt_broker):
+    async def scenario():
+        async with mqtt_broker() as broker:
+            async with MqttTransport("127.0.0.1", broker.port, qos=1, client_id="st-01") as t:
+                broker.writers[0].close()
+                await asyncio.sleep(0.05)
+                await t.ready()
+                await t.send(ENCODED)
+            return broker
+
+    broker = asyncio.run(scenario())
+
+    assert (broker.connections, len(broker.received)) == (2, 1)

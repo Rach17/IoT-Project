@@ -4,7 +4,7 @@
 part of what is measured.
 """
 
-import asyncio
+import socket
 from contextlib import suppress
 
 import aiomqtt
@@ -48,6 +48,9 @@ class HttpTransport:
     async def __aexit__(self, *exc_info: object) -> None:
         await self._client.aclose()
 
+    async def ready(self) -> None:
+        """Nothing to do: connecting is part of a request."""
+
     async def send(self, encoded: Encoded) -> None:
         try:
             response = await self._client.post(encoded.http_path, content=encoded.payload)
@@ -61,7 +64,8 @@ class MqttTransport:
     """Publishes over one connection, made on entry. With QoS 1, `send` returns on the PUBACK,
     and several publishes may be waiting for theirs at once.
 
-    A lost connection is made again for the next Telemetry Message, never to resend one.
+    `ready` makes a lost connection again, before the next Telemetry Message is stamped. Nothing
+    is resent.
     """
 
     overlapping = True
@@ -85,12 +89,14 @@ class MqttTransport:
             "timeout": timeout,
             # Above paho's 20, so that a slow network does not hold publishes back in the client.
             "max_inflight_messages": 1000,
+            # As asyncio does for HTTP: without it, Nagle's algorithm holds a small publish back
+            # until the one before it is acknowledged by TCP.
+            "socket_options": [(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)],
         }
         self._client: aiomqtt.Client | None = None
-        self._connecting = asyncio.Lock()
 
     async def __aenter__(self) -> "MqttTransport":
-        await self._connected()
+        await self.ready()
         return self
 
     async def __aexit__(self, *exc_info: object) -> None:
@@ -98,7 +104,9 @@ class MqttTransport:
             await self._disconnect(self._client)
 
     async def send(self, encoded: Encoded) -> None:
-        client = await self._connected()
+        client = self._client
+        if client is None:
+            raise SendError("not connected")
         try:
             await client.publish(encoded.mqtt_topic, encoded.payload, qos=self._qos)
         except aiomqtt.MqttCodeError as error:
@@ -107,22 +115,27 @@ class MqttTransport:
         except aiomqtt.MqttError as error:
             raise SendError(str(error)) from error
 
-    async def _connected(self) -> aiomqtt.Client:
-        async with self._connecting:
-            if self._client is None:
-                client = aiomqtt.Client(**self._options)
-                # Overlapping publishes are intended; do not warn about them.
-                client.pending_calls_threshold = 1000
-                try:
-                    await client.__aenter__()
-                except aiomqtt.MqttError as error:
-                    raise SendError(f"cannot connect: {error}") from error
-                self._client = client
-            return self._client
+    async def ready(self) -> None:
+        """Connect, unless there is a live connection already."""
+        # aiomqtt has no public way to ask whether the connection was lost.
+        if self._client is not None and self._client._disconnected.done():
+            await self._disconnect(self._client)
+        if self._client is None:
+            client = aiomqtt.Client(**self._options)
+            # Overlapping publishes are intended; do not warn about them.
+            client.pending_calls_threshold = 1000
+            try:
+                await client.__aenter__()
+            except aiomqtt.MqttError as error:
+                raise SendError(f"cannot connect: {error}") from error
+            self._client = client
 
     async def _disconnect(self, client: aiomqtt.Client) -> None:
         if client is not self._client:
             return
         self._client = None
+        lost = client._disconnected
+        if lost.done() and not lost.cancelled():
+            lost.exception()  # looked at, or asyncio logs it as never retrieved
         with suppress(aiomqtt.MqttError):
             await client.__aexit__(None, None, None)

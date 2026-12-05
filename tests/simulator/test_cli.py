@@ -46,6 +46,7 @@ def test_the_environment_gives_the_acceleration_factor_and_network_profile(monke
         ["--rate", "inf"],
         ["--stations", "0"],
         ["--count", "0"],
+        ["--linger", "-1"],
         ["--scenario", "no-such-scenario"],
     ],
 )
