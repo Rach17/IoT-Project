@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
-- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends; 0006 covers how the Trend Alarm slope is computed.
+- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends; 0006 covers how the Trend Alarm slope is computed; 0007 covers where ThingsBoard keeps the thresholds.
 - Everything is in English, including identifiers, docs, report and slides.
 
 ## Current state
@@ -24,7 +24,7 @@ Design is settled. The uv workspace, the `contracts` package and the Compose sta
 - `uv run pytest`: unit tests (integration tests are skipped by default).
 - `uv run pytest tests/simulator/test_smoke.py::test_package_imports`: a single test.
 - `uv run --env-file .env thingsboard-provision`: provision ThingsBoard once it is up (`--stations`, `--url`, `--thresholds`); safe to repeat, but it writes the starting thresholds again.
-- `uv run pytest -m integration tests/thingsboard_backend`: provisions ThingsBoard (st-01, st-02) and checks that a run over each protocol variant is stored; needs ThingsBoard up.
+- `uv run --env-file .env pytest -m integration tests/thingsboard_backend`: provisions ThingsBoard (st-01, st-02) and checks that a run over each protocol variant is stored; needs ThingsBoard up.
 - `uv run pytest -m integration`: integration tests, which need the Docker daemon (`tests/compose/test_network_emulation.py` builds the simulator and checks each profile's delay and loss by ping, in about 90 s; no Backend needed).
 - CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, both ruff checks and `uv run pytest` on every pull request; integration tests are not run there.
 - `uv run python -m contracts.schema > contracts/telemetry-message.schema.json`: regenerate the JSON Schema after changing the Telemetry Message (a test fails if it is stale).

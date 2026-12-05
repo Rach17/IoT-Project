@@ -59,7 +59,7 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Unit tests | `uv run pytest` |
 | One test | `uv run pytest tests/simulator/test_smoke.py::test_package_imports` |
 | Integration tests (need the Docker daemon; some need services up) | `uv run pytest -m integration` |
-| ThingsBoard ingestion test (ThingsBoard up) | `uv run pytest -m integration tests/thingsboard_backend` |
+| ThingsBoard ingestion test (ThingsBoard up) | `uv run --env-file .env pytest -m integration tests/thingsboard_backend` |
 | Add a dependency to one package | `uv add --package simulator aiomqtt` |
 | Add a dev tool | `uv add --dev <tool>` |
 | Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |

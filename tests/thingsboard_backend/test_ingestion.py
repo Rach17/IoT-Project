@@ -1,16 +1,19 @@
 """A simulator run shows up in ThingsBoard, over each protocol variant (issue #9).
 
-Needs ThingsBoard up: `docker compose --profile thingsboard up -d --wait`. Provisions st-01 and
-st-02 itself, which leaves the other Stations as they are.
+Needs ThingsBoard up: `docker compose --profile thingsboard up -d --wait`, and the tenant login
+from .env (`uv run --env-file .env pytest -m integration tests/thingsboard_backend`). Provisions
+st-01 and st-02 itself, which leaves the other Stations as they are, but writes the starting
+thresholds and an Acceleration Factor of 1 over the Customer's current ones.
 """
 
+import os
 import time
 from pathlib import Path
 
 import httpx
 import pytest
 
-from contracts import SentRecord, load_thresholds
+from contracts import SentRecord, load_thresholds, station_ids
 from simulator import cli as simulator
 from thingsboard_backend import provision as provisioning
 
@@ -18,20 +21,31 @@ pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parents[2]
 URL = "http://localhost:8080"
-TENANT = {"username": "tenant@thingsboard.org", "password": "tenant"}
 STATIONS = 2
 COUNT = 5
 KEYS = ("seq", "temperature", "ph", "turbidity")
 
 
 @pytest.fixture(scope="module")
-def thingsboard():
-    """ThingsBoard's REST API, logged in as the tenant administrator, after provisioning."""
+def tenant() -> dict[str, str]:
+    try:
+        return {
+            "username": os.environ["THINGSBOARD_TENANT_USER"],
+            "password": os.environ["THINGSBOARD_TENANT_PASSWORD"],
+        }
+    except KeyError as missing:
+        pytest.skip(f"{missing.args[0]} is not set: run pytest with `uv run --env-file .env`")
+
+
+@pytest.fixture(scope="module")
+def thingsboard(tenant):
+    """ThingsBoard's REST API, logged in as the tenant administrator."""
     with httpx.Client(base_url=URL, timeout=10) as client:
         try:
-            login = client.post("/api/auth/login", json=TENANT)
+            login = client.post("/api/auth/login", json=tenant)
         except httpx.TransportError:
             pytest.skip(f"ThingsBoard is not up at {URL}")
+        assert login.is_success, f"ThingsBoard refused the tenant login: {login.text}"
         client.headers["X-Authorization"] = f"Bearer {login.json()['token']}"
         yield client
 
@@ -39,8 +53,6 @@ def thingsboard():
 @pytest.fixture(scope="module")
 def provisioned(thingsboard):
     with pytest.MonkeyPatch.context() as env:
-        env.setenv("THINGSBOARD_TENANT_USER", TENANT["username"])
-        env.setenv("THINGSBOARD_TENANT_PASSWORD", TENANT["password"])
         env.setenv("ACCELERATION_FACTOR", "1")
         thresholds = str(ROOT / "config" / "thresholds.yaml")
         arguments = ["--url", URL, "--stations", str(STATIONS), "--thresholds", thresholds]
@@ -111,10 +123,7 @@ def test_every_reading_sent_is_stored_on_its_stations_device(
     deadline = time.monotonic() + 15
     while True:
         stored = set().union(
-            *(
-                stored_readings(thingsboard, f"st-{n:02d}", start, end)
-                for n in range(1, STATIONS + 1)
-            )
+            *(stored_readings(thingsboard, s, start, end) for s in station_ids(STATIONS))
         )
         if {row[:3] for row in stored} == expected or time.monotonic() > deadline:
             break

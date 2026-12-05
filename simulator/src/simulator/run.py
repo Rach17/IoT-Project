@@ -14,6 +14,7 @@ from contracts import (
     SentRecord,
     TelemetryMessage,
     Variant,
+    station_ids,
 )
 from simulator.encoders import ENCODERS, Encoded
 from simulator.scenario import Scenario
@@ -169,12 +170,12 @@ async def run(config: RunConfig, scenario: Scenario, log_path: Path) -> Summary:
     """
     if log_path.exists():
         raise FileExistsError(f"{log_path} already exists")
-    station_ids = [f"st-{number:02d}" for number in range(1, config.stations + 1)]
+    stations = station_ids(config.stations)
     async with AsyncExitStack() as stack:
         # MQTT connects here, before the schedule starts. HTTP connects with its first request.
         transports = [
             await stack.enter_async_context(_transport(config, station_id))
-            for station_id in station_ids
+            for station_id in stations
         ]
         log_path.parent.mkdir(parents=True, exist_ok=True)
         # Line buffered: what was sent stays on disk if the process is killed.
@@ -183,7 +184,7 @@ async def run(config: RunConfig, scenario: Scenario, log_path: Path) -> Summary:
             start = asyncio.get_running_loop().time()
             async with asyncio.TaskGroup() as group:
                 for index, (station_id, transport) in enumerate(
-                    zip(station_ids, transports, strict=True)
+                    zip(stations, transports, strict=True)
                 ):
                     station = Station(
                         station_id,

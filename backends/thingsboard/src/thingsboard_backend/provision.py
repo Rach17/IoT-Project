@@ -18,7 +18,13 @@ from pathlib import Path
 
 import httpx
 
-from contracts import Parameter, Thresholds, check_acceleration_factor, load_thresholds
+from contracts import (
+    Parameter,
+    Thresholds,
+    check_acceleration_factor,
+    load_thresholds,
+    station_ids,
+)
 
 PROFILE_NAME = "Station"
 CUSTOMER_TITLE = "Water quality"
@@ -26,11 +32,6 @@ CUSTOMER_TITLE = "Water quality"
 
 class ProvisioningError(Exception):
     """ThingsBoard refused a call; the message says which, and why."""
-
-
-def station_ids(stations: int) -> list[str]:
-    """The ids the simulator gives its Stations."""
-    return [f"st-{number:02d}" for number in range(1, stations + 1)]
 
 
 def threshold_attributes(thresholds: Thresholds, *, acceleration_factor: float) -> dict[str, float]:

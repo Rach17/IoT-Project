@@ -3,7 +3,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from contracts import TelemetryMessage
+from contracts import TelemetryMessage, station_ids
 
 # The example from CLAUDE.md.
 CANONICAL = {
@@ -85,3 +85,11 @@ def test_physically_possible_message_is_accepted(changes):
     message = parse(**changes)
     for name, value in changes.items():
         assert getattr(message, name) == value
+
+
+def test_stations_are_numbered_from_one_with_at_least_two_digits():
+    assert station_ids(2) == ["st-01", "st-02"]
+    assert station_ids(100)[-2:] == ["st-99", "st-100"]
+    # Every id they give passes the Telemetry Message's own rule.
+    for station_id in station_ids(100):
+        parse(station_id=station_id)
