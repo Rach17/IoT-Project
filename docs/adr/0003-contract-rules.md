@@ -17,7 +17,7 @@ Python code applies these rules through `contracts`. ThingsBoard and Grafana can
 
 ## Consequences
 
-- How the slope is computed over the window is not decided here, so there are no shared Trend Alarm cases yet.
+- How the slope is computed over the window is not decided here: ADR 0006 decides it.
 - The rejection rules are enforced where `contracts` is used. ThingsBoard and Telegraf do not reproduce them: the simulator only sends valid messages, so it would not change any result, and it would add a processing step to what is measured. The report states this difference. Revisit it if a Scenario ever sends invalid messages.
 - The JSON Schema is slightly looser than the model: it counts `1.0` as an integer. This is accepted, because a sender that builds its messages with the model never writes one.
 - A quickly falling turbidity, as after a spike, also opens a Trend Alarm.
