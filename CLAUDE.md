@@ -21,6 +21,7 @@ Design is settled. The uv workspace, the `contracts` package and the Compose sta
 - `uv run pytest`: unit tests (integration tests are skipped by default).
 - `uv run pytest tests/simulator/test_smoke.py::test_package_imports`: a single test.
 - `uv run pytest -m integration`: integration tests, which need the Docker services running.
+- CI (`.github/workflows/ci.yml`) runs `uv sync --locked`, both ruff checks and `uv run pytest` on every pull request; integration tests are not run there.
 - `uv run python -m contracts.schema > contracts/telemetry-message.schema.json`: regenerate the JSON Schema after changing the Telemetry Message (a test fails if it is stale).
 - `docker compose up -d --wait`: start the default Backend (`custom`, set in `.env`) and wait until healthy.
 - `docker compose --profile thingsboard up -d --wait` (or `--profile tig`): start another Backend. Stop the running one first.
