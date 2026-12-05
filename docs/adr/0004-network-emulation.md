@@ -13,7 +13,7 @@ On one machine the links are too fast to tell the Pipelines apart, so the Networ
 
 - Delays are one-way. Whatever the Backend sends back (TCP acknowledgements, MQTT `PUBACK`, HTTP responses) is neither delayed nor lost. The report states this.
 - Every outgoing packet pays the delay, TCP handshakes included, so HTTP with a new connection per request waits for it about twice before the Telemetry Message arrives, and keep-alive once.
-- Under the degraded profile one HTTP request therefore takes at least as long as the 200 ms between two messages at 5 msg/s, so a Station that waits for each response falls behind, and its queueing would count as End-to-end Latency. How the simulator avoids or reports this is decided with its transports (issue #6).
+- Under the degraded profile one HTTP request therefore takes at least as long as the 200 ms between two messages at 5 msg/s, so a Station that waits for each response falls behind, and its queueing would count as End-to-end Latency. ADR 0005 says what the simulator does about it.
 - TCP resends lost packets, so emulated loss mostly shows up as latency. A Telemetry Message goes missing only when a connection or a request fails, or when the simulator's container stops too early: packets still held by netem or waiting to be resent disappear with it, even if the send is logged as successful. The simulator has to let them leave before it exits.
 - Runs under a Network Profile must use the containerised simulator, which reaches the Backend by its Compose service name. A simulator started on the host sees no emulation.
 - The latency subscriber (ADR 0002) runs outside that container, so the way back from the Backend is not emulated either. Containers and host share one clock.

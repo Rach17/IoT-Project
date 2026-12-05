@@ -1,7 +1,15 @@
 """Canonical Telemetry Message, thresholds and conventions shared by every component."""
 
 from contracts import routes
-from contracts.sent_log import SentRecord, sent_log_path
+from contracts.sent_log import (
+    VARIANTS,
+    Backend,
+    NetworkProfile,
+    Protocol,
+    SentRecord,
+    Variant,
+    sent_log_path,
+)
 from contracts.telemetry import TelemetryMessage
 from contracts.thresholds import (
     Parameter,
@@ -15,6 +23,11 @@ from contracts.thresholds import (
 )
 
 __all__ = [
+    "VARIANTS",
+    "Backend",
+    "NetworkProfile",
+    "Protocol",
+    "Variant",
     "Parameter",
     "SentRecord",
     "Severity",

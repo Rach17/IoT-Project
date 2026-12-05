@@ -7,15 +7,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
-- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated.
+- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends.
 - Everything is in English, including identifiers, docs, report and slides.
 
 ## Current state
 
-Design is settled. The uv workspace, the `contracts` package and the Compose stack exist. The simulator has its Sensors (`sensors.py`), Scenario engine (`scenario.py`, files in `scenarios/`) and `Station` (`station.py`), but no CLI, encoders or transports yet. A Station's Readings repeat exactly only if `elapsed_s` is the scheduled send time (`seq / rate`), not a clock reading. The other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
+Design is settled. The uv workspace, the `contracts` package and the Compose stack exist. The simulator has its Sensors (`sensors.py`), Scenario engine (`scenario.py`, files in `scenarios/`), `Station` (`station.py`), encoders, transports, run loop and `simulator` CLI, but no container or network emulation yet. ThingsBoard encoding assumes each Station's access token is its `station_id`. The Custom (8000) and TIG (8080) HTTP ports are the CLI's assumption until those services exist. A Station's Readings repeat exactly only if `elapsed_s` is the scheduled send time (`seq / rate`), not a clock reading. The other components are still stubs. The stack has each Backend's third-party services only: the Custom app service comes with its code, and Telegraf has a placeholder config. Record every new command below with its exact form.
 
 ## Commands
 
+- `uv run --env-file .env simulator --backend custom --protocol mqtt`: send a run from the host (`--help` lists the rest); writes `runs/<id>/sent.jsonl`.
 - `uv sync`: install every workspace member and the dev tools into `.venv` (Python 3.12, fetched by uv).
 - `uv run ruff check` and `uv run ruff format --check`: lint and format check (`uv run ruff format` to fix).
 - `uv run pytest`: unit tests (integration tests are skipped by default).
@@ -33,7 +34,7 @@ Design is settled. The uv workspace, the `contracts` package and the Compose sta
 
 uv workspace: members `contracts/` (shared contract, depended on by all others), `simulator/`, `backends/custom/` (package `custom_backend`) and `bench/`, each with code in `src/<module>/`. All tests live in the root `tests/<module>/` (and `tests/compose/`, which checks `docker-compose.yml` and needs the Docker CLI), never inside a member: pytest runs in importlib mode, and a test path starting with a member's directory name (e.g. `contracts/tests/...`) shadows the installed package of the same name.
 
-## Agreed stack (so far only the Compose services exist)
+## Agreed stack (so far only the Compose services and the simulator's senders exist)
 
 - Python 3.12 managed by **uv**, with **ruff** for linting and **pytest** for tests.
 - One `docker-compose.yml` at the root, with Compose **profiles** so only one backend runs at a time. ThingsBoard needs ~2–3 GB and the dev machine has 15 GB.
@@ -79,7 +80,7 @@ slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams
 
 ## Experiment protocol
 
-Each run sends 300 messages at 5 msg/s from 1 station with the nominal scenario, repeated 3 times, across 3 backends × protocol variants × 3 Network Profiles. Report latency (p50/p95/p99/max), loss (gaps in `seq`), bytes per message and backend CPU/RAM. The load test (1, 10, 50 stations) runs on the ideal profile with MQTT QoS 1 and HTTP keep-alive only.
+Each run sends 300 messages at 5 msg/s from 1 station with the nominal scenario, repeated 3 times, across 3 backends × protocol variants × 3 Network Profiles. Report latency (p50/p95/p99/max), loss (sent count minus what the Backend holds, ADR 0005), bytes per message and backend CPU/RAM. The load test (1, 10, 50 stations) runs on the ideal profile with MQTT QoS 1 and HTTP keep-alive only.
 
 ## Team split
 

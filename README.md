@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services, but no Pipeline carries Telemetry Messages yet, and the other components are still stubs. Each step has a GitHub issue.
+> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, but no Backend processes them yet, and the other components are still stubs. Each step has a GitHub issue.
 
 ## Read these first
 
@@ -53,6 +53,7 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Task | Command |
 |---|---|
 | Install / update dependencies | `uv sync` |
+| Send a simulator run (`--help` lists the options) | `uv run --env-file .env simulator --backend custom --protocol mqtt` |
 | Lint | `uv run ruff check` |
 | Check formatting / fix it | `uv run ruff format --check` / `uv run ruff format` |
 | Unit tests | `uv run pytest` |
