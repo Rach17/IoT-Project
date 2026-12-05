@@ -78,7 +78,7 @@ def test_only_the_simulator_may_change_its_network():
     assert all_services()["simulator"]["cap_add"] == ["NET_ADMIN"]
 
 
-def test_the_simulator_runs_without_a_network_profile_unless_one_is_chosen():
+def test_the_simulator_gets_the_acceleration_factor_and_no_network_profile_by_default():
     environment = all_services()["simulator"]["environment"]
     assert (environment["NETWORK_PROFILE"], environment["ACCELERATION_FACTOR"]) == ("ideal", "1")
 

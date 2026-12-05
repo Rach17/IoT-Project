@@ -3,7 +3,7 @@ import subprocess
 import pytest
 
 from simulator import netem
-from simulator.netem import tc_commands
+from simulator.netem import NETWORK_PROFILE_APPLIED, tc_commands
 
 
 class Exec(Exception):
@@ -14,11 +14,11 @@ class Exec(Exception):
 
 
 @pytest.fixture
-def system(monkeypatch, tmp_path):
+def ran(monkeypatch, tmp_path):
     """Records the commands run; `ip route` names eth1 as the interface towards the Backend."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("NETWORK_PROFILE", raising=False)
-    monkeypatch.delenv("NETWORK_PROFILE_APPLIED", raising=False)
+    monkeypatch.delenv(NETWORK_PROFILE_APPLIED, raising=False)
     ran = []
 
     def run(argv, **kwargs):
@@ -35,21 +35,22 @@ def system(monkeypatch, tmp_path):
 
 
 def started(argv):
-    with pytest.raises(Exec) as started:
+    with pytest.raises(Exec) as process:
         netem.main(argv)
-    return started.value
+    return process.value
 
 
 @pytest.mark.parametrize(
-    ("profile", "netem"),
+    ("profile", "arguments"),
     [
-        ("4g", ["delay", "50ms", "10ms", "loss", "random", "0.5%"]),
+        # The rate, far above what a run needs, keeps the jitter from reordering packets.
+        ("4g", ["delay", "50ms", "10ms", "loss", "random", "0.5%", "rate", "1gbit"]),
         ("degraded", ["delay", "200ms", "loss", "random", "5%"]),
     ],
 )
-def test_each_network_profile_delays_and_drops_what_leaves_the_interface(profile, netem):
+def test_each_network_profile_delays_and_drops_what_leaves_the_interface(profile, arguments):
     assert tc_commands(profile, "eth0") == [
-        ["tc", "qdisc", "replace", "dev", "eth0", "root", "netem", *netem]
+        ["tc", "qdisc", "replace", "dev", "eth0", "root", "netem", *arguments]
     ]
 
 
@@ -58,40 +59,40 @@ def test_the_ideal_profile_leaves_the_interface_alone():
 
 
 def test_the_entrypoint_applies_the_profile_to_the_default_route_then_starts_the_simulator(
-    system, monkeypatch
+    ran, monkeypatch
 ):
     monkeypatch.setenv("NETWORK_PROFILE", "4g")
 
     process = started(["--backend", "custom", "--protocol", "mqtt"])
 
-    assert tc_commands("4g", "eth1") == [argv for argv in system if argv[0] == "tc"]
+    assert tc_commands("4g", "eth1") == [argv for argv in ran if argv[0] == "tc"]
     assert process.argv == ["simulator", "--backend", "custom", "--protocol", "mqtt"]
-    assert process.env["NETWORK_PROFILE_APPLIED"] == "4g"
+    assert process.env[NETWORK_PROFILE_APPLIED] == "4g"
 
 
-def test_another_command_is_started_as_given_for_checking_the_emulation(system):
+def test_another_command_is_started_as_given_for_checking_the_emulation(ran):
     process = started(["ping", "-c", "3", "mosquitto"])
 
     assert process.argv == ["ping", "-c", "3", "mosquitto"]
 
 
-def test_by_default_nothing_is_emulated(system):
+def test_by_default_nothing_is_emulated(ran):
     process = started([])
 
-    assert [argv for argv in system if argv[0] == "tc"] == []
+    assert [argv for argv in ran if argv[0] == "tc"] == []
     assert process.argv == ["simulator"]
-    assert process.env["NETWORK_PROFILE_APPLIED"] == "ideal"
+    assert process.env[NETWORK_PROFILE_APPLIED] == "ideal"
 
 
-def test_an_unknown_profile_starts_nothing(system, monkeypatch):
+def test_an_unknown_profile_starts_nothing(ran, monkeypatch):
     monkeypatch.setenv("NETWORK_PROFILE", "5g")
 
     assert netem.main(["--help"]) == 2
-    assert system == []
+    assert ran == []
 
 
 def test_if_tc_fails_the_simulator_does_not_start_under_the_wrong_conditions(
-    system, monkeypatch, capsys
+    ran, monkeypatch, capsys
 ):
     monkeypatch.setenv("NETWORK_PROFILE", "degraded")
 
@@ -106,9 +107,11 @@ def test_if_tc_fails_the_simulator_does_not_start_under_the_wrong_conditions(
     assert "Operation not permitted" in capsys.readouterr().err
 
 
-def test_root_hands_over_to_the_owner_of_the_runs_folder(system, monkeypatch, tmp_path):
+def test_root_hands_over_to_the_owner_of_the_runs_folder(ran, monkeypatch, tmp_path):
     (tmp_path / "runs").mkdir()
     owner = (tmp_path / "runs").stat()
+    if owner.st_uid == 0:
+        pytest.skip("the test folder belongs to root")
     became = []
     monkeypatch.setattr(netem.os, "getuid", lambda: 0)
     monkeypatch.setattr(netem.os, "setgroups", lambda groups: became.append(("groups", groups)))
@@ -117,6 +120,4 @@ def test_root_hands_over_to_the_owner_of_the_runs_folder(system, monkeypatch, tm
 
     started([])
 
-    if owner.st_uid == 0:
-        pytest.skip("the test folder belongs to root")
     assert became == [("groups", []), ("gid", owner.st_gid), ("uid", owner.st_uid)]

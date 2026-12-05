@@ -12,16 +12,17 @@ from typing import get_args
 
 from contracts import NetworkProfile
 
-# netem's arguments for each Network Profile. Jitter is uniform within ± the second delay, and
-# may reorder packets sent less than 20 ms apart; a Station's sends are 200 ms apart.
+# netem's arguments for each Network Profile. Jitter is uniform within ± the second delay. Alone
+# it would reorder packets sent close together, such as a TCP handshake's last ACK and the request
+# behind it; a rate makes netem keep their order, and 1 Gbit/s is far above what a run sends.
 NETEM: dict[NetworkProfile, list[str]] = {
     "ideal": [],
-    "4g": ["delay", "50ms", "10ms", "loss", "random", "0.5%"],
+    "4g": ["delay", "50ms", "10ms", "loss", "random", "0.5%", "rate", "1gbit"],
     "degraded": ["delay", "200ms", "loss", "random", "5%"],
 }
 
 # Set by the entrypoint for the simulator, which refuses to log a profile that was not applied.
-APPLIED = "NETWORK_PROFILE_APPLIED"
+NETWORK_PROFILE_APPLIED = "NETWORK_PROFILE_APPLIED"
 
 
 def tc_commands(profile: NetworkProfile, interface: str) -> list[list[str]]:
@@ -32,7 +33,10 @@ def tc_commands(profile: NetworkProfile, interface: str) -> list[list[str]]:
 
 
 def default_interface() -> str:
-    """The interface towards the Backend: the one the default route leaves by."""
+    """The interface towards the Backend: the one the default route leaves by.
+
+    The service is on one Compose network; on a second one, traffic there would not be emulated.
+    """
     routes = subprocess.run(
         ["ip", "-o", "route", "show", "default"], capture_output=True, text=True, check=True
     ).stdout.split()
@@ -81,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     # Options alone, or nothing, mean the simulator.
     if not argv or argv[0].startswith("-"):
         argv = ["simulator", *argv]
-    os.execvpe(argv[0], argv, {**os.environ, APPLIED: profile})
+    os.execvpe(argv[0], argv, {**os.environ, NETWORK_PROFILE_APPLIED: profile})
     return 0  # Not reached.
 
 

@@ -40,7 +40,7 @@ def test_the_environment_gives_the_acceleration_factor_and_network_profile(monke
     monkeypatch.setenv("NETWORK_PROFILE", "degraded")
     monkeypatch.setenv("NETWORK_PROFILE_APPLIED", "degraded")  # by the container's entrypoint
 
-    config = parse_args(["--backend", "tig", "--protocol", "mqtt"]).config
+    config = parse_args(["--backend", "tig", "--protocol", "mqtt", "--host", "mosquitto"]).config
 
     assert (config.acceleration_factor, config.network_profile) == (60, "degraded")
 
@@ -80,12 +80,25 @@ def test_on_the_host_a_network_profile_is_refused_as_nothing_would_be_emulated(m
     assert "nothing is emulated" in capsys.readouterr().err
 
 
-def test_a_profile_other_than_the_one_the_entrypoint_applied_is_refused(monkeypatch):
+def test_a_profile_other_than_the_one_the_entrypoint_applied_is_refused(monkeypatch, capsys):
     monkeypatch.setenv("NETWORK_PROFILE", "degraded")
     monkeypatch.setenv("NETWORK_PROFILE_APPLIED", "4g")
 
     with pytest.raises(SystemExit):
+        parse_args(["--backend", "tig", "--protocol", "mqtt", "--host", "mosquitto"])
+
+    assert "the container applied 4g" in capsys.readouterr().err
+
+
+def test_in_the_container_the_backend_must_be_named_as_localhost_is_the_container(
+    monkeypatch, capsys
+):
+    monkeypatch.setenv("NETWORK_PROFILE_APPLIED", "ideal")
+
+    with pytest.raises(SystemExit):
         parse_args(["--backend", "tig", "--protocol", "mqtt"])
+
+    assert "--host" in capsys.readouterr().err
 
 
 def test_a_run_writes_runs_id_sent_jsonl(tmp_path, fake_http, capsys):

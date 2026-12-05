@@ -63,7 +63,7 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Add a dev tool | `uv add --dev <tool>` |
 | Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |
 
-The tests in `tests/compose/` need the Docker CLI, but no running services.
+The tests in `tests/compose/` need the Docker CLI, but no running services, except the integration test there, which builds the simulator's image.
 
 ## Running a Backend
 

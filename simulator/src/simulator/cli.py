@@ -21,7 +21,7 @@ from contracts import (
     sent_log_path,
 )
 from simulator.encoders import ENCODERS
-from simulator.netem import APPLIED
+from simulator.netem import NETWORK_PROFILE_APPLIED
 from simulator.run import RunConfig, Summary, run
 from simulator.scenario import Scenario, load_scenario
 from simulator.transports import SendError
@@ -81,7 +81,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--count", type=_positive_int, default=RunConfig.count, help="per Station")
     parser.add_argument("--scenario", default="nominal", help="name in scenarios/, or a file")
     parser.add_argument("--seed", type=int, default=RunConfig.seed)
-    parser.add_argument("--host", default="localhost")
+    parser.add_argument(
+        "--host",
+        help="default: localhost; in the container, required: the Backend's service name",
+    )
     parser.add_argument("--port", type=_positive_int, help="default: the Backend's usual port")
     parser.add_argument(
         "--linger",
@@ -107,11 +110,17 @@ def parse_args(argv: list[str] | None = None) -> Command:
         parser.error(f"NETWORK_PROFILE must be one of {', '.join(NETWORK_PROFILES)}")
     # The sent-log records the profile, so it must not name one that was never applied (ADR 0004).
     # Only the container's entrypoint applies it, and it says so in the environment.
-    if network_profile != "ideal" and os.environ.get(APPLIED) != network_profile:
+    applied = os.environ.get(NETWORK_PROFILE_APPLIED)
+    if applied is None and network_profile != "ideal":
         parser.error(
             f"NETWORK_PROFILE={network_profile} needs the containerised simulator: "
             "on the host nothing is emulated"
         )
+    if applied is not None and applied != network_profile:
+        parser.error(f"NETWORK_PROFILE={network_profile}, but the container applied {applied}")
+    # In the container, localhost is the container itself.
+    if applied is not None and args.host is None:
+        parser.error("in the container, --host must name the Backend's service, e.g. mosquitto")
     try:
         acceleration_factor = float(os.environ.get("ACCELERATION_FACTOR", "1"))
         check_acceleration_factor(acceleration_factor)
@@ -134,7 +143,7 @@ def parse_args(argv: list[str] | None = None) -> Command:
         backend=args.backend,
         protocol=args.protocol,
         variant=variant,
-        host=args.host,
+        host=args.host or "localhost",
         port=port,
         rate=args.rate,
         stations=args.stations,
