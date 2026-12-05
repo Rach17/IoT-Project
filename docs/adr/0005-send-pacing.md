@@ -1,0 +1,23 @@
+# A Station keeps one connection; if it falls behind, it sends late rather than hide a queue
+
+Under the degraded Network Profile one HTTP request takes at least as long as the 200 ms between two Telemetry Messages at 5 msg/s (ADR 0004). A Station therefore behaves as its protocol allows on a single connection:
+
+- **HTTP waits for each response** before the next request, since HTTP/1.1 cannot usefully overlap requests on one connection. New connection per request is sequential too.
+- **MQTT does not wait.** QoS 1 publishes overlap on the one connection, each completing on its own `PUBACK`.
+- **`ts` is stamped just before the real send**, never at the scheduled time. A late Station does not count its waiting as End-to-end Latency.
+- **No Telemetry Message is skipped or resent.** A run sends the same count under every profile; a late one just takes longer.
+
+The cost is that a Station that has fallen behind offers less than the asked rate. The simulator prints the achieved rate of its slowest Station, and the report gives it next to the latencies.
+
+## Considered Options
+
+- **A pool of connections, so HTTP keeps the rate**: the offered load is the same everywhere, but keep-alive would no longer mean one connection per Station.
+- **MQTT QoS 1 waiting for each `PUBACK`**: both protocols would be paced alike, but it hides a real difference between them and holds MQTT back for no reason of its own.
+- **Stamping `ts` at the scheduled time**: the queue would show as latency that grows with the length of the run, so percentiles would depend on the message count.
+- **Skipping late messages**: the rate holds, but they would look like loss.
+
+## Consequences
+
+- Under the degraded profile, HTTP runs offer less load than MQTT runs. Compare their resource use with that in mind.
+- With several Stations, their schedules are spread over one send interval, not started in the same instant.
+- Readings do not depend on lateness: a Station's Scenario time is still `seq / rate`.
