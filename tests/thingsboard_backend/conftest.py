@@ -5,12 +5,18 @@ administrator, including the refusal to write the tenant's own attributes.
 """
 
 import json
+import os
 import re
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import httpx
 import pytest
+
+from thingsboard_backend import provision as provisioning
+
+ROOT = Path(__file__).resolve().parents[2]
 
 TENANT_ID = str(uuid.uuid4())
 # What ThingsBoard puts in `customerId` for a device that no Customer holds.
@@ -36,6 +42,16 @@ class FakeThingsBoard:
     devices: dict[str, Device] = field(default_factory=dict)
     # Server attributes by Customer title.
     customer_attributes: dict[str, dict[str, float]] = field(default_factory=dict)
+    # Rule chains by name: their id and their nodes.
+    rule_chains: dict[str, dict] = field(
+        default_factory=lambda: {"Root Rule Chain": {"id": str(uuid.uuid4()), "nodes": []}}
+    )
+    # The default rule chain's id by profile name; a profile not listed uses the root chain.
+    profile_rule_chains: dict[str, str] = field(default_factory=dict)
+    # Calculated fields by id, as they were posted.
+    calculated_fields: dict[str, dict] = field(default_factory=dict)
+    # Dashboards by title, as stored, with their id and version.
+    dashboards: dict[str, dict] = field(default_factory=dict)
     writes: int = 0
 
     def add_device(
@@ -56,6 +72,24 @@ class FakeThingsBoard:
     def customer_of(self, name: str) -> str | None:
         device = self._named(name)
         return next((t for t, i in self.customers.items() if i == device.customer_id), None)
+
+    def rule_chain_names(self) -> set[str]:
+        return set(self.rule_chains)
+
+    def rule_chain_nodes(self, name: str) -> list[dict]:
+        return self.rule_chains[name]["nodes"]
+
+    def default_rule_chain_of(self, profile: str) -> str:
+        chain_id = self.profile_rule_chains.get(profile)
+        if chain_id is None:
+            return "Root Rule Chain"
+        return next(n for n, c in self.rule_chains.items() if c["id"] == chain_id)
+
+    def calculated_field_names(self, profile: str) -> list[str]:
+        profile_id = self.profiles[profile]
+        return sorted(
+            f["name"] for f in self.calculated_fields.values() if f["entityId"]["id"] == profile_id
+        )
 
     def _named(self, name: str) -> Device:
         return next(d for d in self.devices.values() if d.name == name)
@@ -81,18 +115,86 @@ class FakeThingsBoard:
             return httpx.Response(200, json={"tenantId": {"entityType": "TENANT", "id": TENANT_ID}})
         if (method, path) == ("GET", "/api/deviceProfiles"):
             search = params.get("textSearch", "").lower()
+            data = [self._profile_json(n) for n in self.profiles if search in n.lower()]
+            return httpx.Response(200, json={"data": data, "hasNext": False})
+        if (method, path) == ("POST", "/api/deviceProfile"):
+            name = body["name"]
+            if "id" not in body:
+                if name in self.profiles:
+                    return httpx.Response(400, json={"message": "Device profile already exists"})
+                self.profiles[name] = str(uuid.uuid4())
+            if body.get("defaultRuleChainId"):
+                self.profile_rule_chains[name] = body["defaultRuleChainId"]["id"]
+            return httpx.Response(200, json=self._profile_json(name))
+        if (method, path) == ("GET", "/api/ruleChains"):
+            search = params.get("textSearch", "").lower()
             data = [
-                {"id": {"entityType": "DEVICE_PROFILE", "id": i}, "name": n}
-                for n, i in self.profiles.items()
+                {"id": {"entityType": "RULE_CHAIN", "id": c["id"]}, "name": n}
+                for n, c in self.rule_chains.items()
                 if search in n.lower()
             ]
             return httpx.Response(200, json={"data": data, "hasNext": False})
-        if (method, path) == ("POST", "/api/deviceProfile"):
-            if body["name"] in self.profiles:
-                return httpx.Response(400, json={"message": "Device profile already exists"})
-            self.profiles[body["name"]] = str(uuid.uuid4())
-            profile_id = {"entityType": "DEVICE_PROFILE", "id": self.profiles[body["name"]]}
-            return httpx.Response(200, json={**body, "id": profile_id})
+        if (method, path) == ("POST", "/api/ruleChain"):
+            self.rule_chains[body["name"]] = {"id": str(uuid.uuid4()), "nodes": []}
+            chain_id = {"entityType": "RULE_CHAIN", "id": self.rule_chains[body["name"]]["id"]}
+            return httpx.Response(200, json={**body, "id": chain_id})
+        if (method, path) == ("POST", "/api/ruleChain/metadata"):
+            chain_id = body["ruleChainId"]["id"]
+            chain = next(c for c in self.rule_chains.values() if c["id"] == chain_id)
+            chain["nodes"] = body["nodes"]
+            return httpx.Response(200, json=body)
+        if method == "GET" and (
+            match := re.fullmatch(r"/api/calculatedField/DEVICE_PROFILE/(.+)", path)
+        ):
+            # Without a type, 4.3.1.9 lists every type but ALARM, whatever its docs say.
+            wanted = params.get("type")
+            data = [
+                f
+                for f in self.calculated_fields.values()
+                if f["entityId"]["id"] == match[1]
+                and (f["type"] == wanted if wanted else f["type"] != "ALARM")
+            ]
+            return httpx.Response(200, json={"data": data, "hasNext": False})
+        if (method, path) == ("POST", "/api/calculatedField"):
+            field_id = body["id"]["id"] if "id" in body else str(uuid.uuid4())
+            stored = {**body, "id": {"entityType": "CALCULATED_FIELD", "id": field_id}}
+            # 4.3.1.9 stores the defaults of what it was not sent.
+            configuration = stored["configuration"] = json.loads(json.dumps(body["configuration"]))
+            if body["type"] == "ALARM":
+                for flag in ("propagate", "propagateToOwner", "propagateToTenant"):
+                    configuration.setdefault(flag, False)
+            if "output" in configuration:
+                configuration["output"]["strategy"].setdefault("ttl", 0)
+            self.calculated_fields[field_id] = stored
+            return httpx.Response(200, json=stored)
+        if (method, path) == ("GET", "/api/tenant/dashboards"):
+            search = params.get("textSearch", "").lower()
+            data = [
+                {"id": d["id"], "title": t, "name": t}
+                for t, d in self.dashboards.items()
+                if search in t.lower()
+            ]
+            return httpx.Response(200, json={"data": data, "hasNext": False})
+        if method == "GET" and (match := re.fullmatch(r"/api/dashboard/(.+)", path)):
+            return httpx.Response(
+                200, json=next(d for d in self.dashboards.values() if d["id"]["id"] == match[1])
+            )
+        if (method, path) == ("POST", "/api/dashboard"):
+            current = self.dashboards.get(body["title"])
+            if current is not None and body.get("id") != current["id"]:
+                return httpx.Response(400, json={"message": "fake: a duplicate dashboard"})
+            if current is not None and body.get("version") != current["version"]:
+                return httpx.Response(409, json={"message": "Version conflict"})
+            stored = {
+                **body,
+                "id": body.get("id") or {"entityType": "DASHBOARD", "id": str(uuid.uuid4())},
+                "version": (current["version"] + 1) if current else 1,
+            }
+            self.dashboards[body["title"]] = stored
+            return httpx.Response(200, json=stored)
+        if method == "DELETE" and (match := re.fullmatch(r"/api/calculatedField/(.+)", path)):
+            del self.calculated_fields[match[1]]
+            return httpx.Response(200)
         if (method, path) == ("GET", "/api/tenant/customers"):
             title = params["customerTitle"]
             if title not in self.customers:
@@ -146,6 +248,14 @@ class FakeThingsBoard:
             return httpx.Response(200)
         return httpx.Response(404, json={"message": f"no such call: {method} {path}"})
 
+    def _profile_json(self, name: str) -> dict:
+        chain_id = self.profile_rule_chains.get(name)
+        return {
+            "id": {"entityType": "DEVICE_PROFILE", "id": self.profiles[name]},
+            "name": name,
+            "defaultRuleChainId": chain_id and {"entityType": "RULE_CHAIN", "id": chain_id},
+        }
+
     def _customer_json(self, title: str) -> dict:
         return {"id": {"entityType": "CUSTOMER", "id": self.customers[title]}, "title": title}
 
@@ -172,3 +282,45 @@ class FakeThingsBoard:
 @pytest.fixture
 def thingsboard() -> FakeThingsBoard:
     return FakeThingsBoard()
+
+
+# For the integration tests, which need ThingsBoard up and the tenant login from .env.
+LIVE_URL = "http://localhost:8080"
+
+
+@pytest.fixture(scope="module")
+def tenant() -> dict[str, str]:
+    try:
+        return {
+            "username": os.environ["THINGSBOARD_TENANT_USER"],
+            "password": os.environ["THINGSBOARD_TENANT_PASSWORD"],
+        }
+    except KeyError as missing:
+        pytest.skip(f"{missing.args[0]} is not set: run pytest with `uv run --env-file .env`")
+
+
+@pytest.fixture(scope="module")
+def live_thingsboard(tenant):
+    """The live ThingsBoard's REST API, logged in as the tenant administrator."""
+    with httpx.Client(base_url=LIVE_URL, timeout=10) as client:
+        try:
+            login = client.post("/api/auth/login", json=tenant)
+        except httpx.TransportError:
+            pytest.skip(f"ThingsBoard is not up at {LIVE_URL}")
+        assert login.is_success, f"ThingsBoard refused the tenant login: {login.text}"
+        client.headers["X-Authorization"] = f"Bearer {login.json()['token']}"
+        yield client
+
+
+@pytest.fixture(scope="module")
+def provision_live(tenant):
+    """Run thingsboard-provision on the live ThingsBoard with the starting thresholds."""
+
+    def provision_live(*, stations: int, acceleration_factor: float) -> None:
+        with pytest.MonkeyPatch.context() as env:
+            env.setenv("ACCELERATION_FACTOR", str(acceleration_factor))
+            thresholds = str(ROOT / "config" / "thresholds.yaml")
+            arguments = ["--url", LIVE_URL, "--stations", str(stations)]
+            assert provisioning.main([*arguments, "--thresholds", thresholds]) == 0
+
+    return provision_live
