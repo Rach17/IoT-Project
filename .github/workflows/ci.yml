@@ -26,9 +26,10 @@ jobs:
           version: "0.13.10"
       # --locked fails if uv.lock no longer matches the pyproject.toml files.
       - run: uv sync --locked
+        id: sync
       - run: uv run ruff check
-      # !cancelled(): report every failing check in one run, not only the first.
+      # Report every failing check in one run, but only once the locked sync succeeded.
       - run: uv run ruff format --check
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
       - run: uv run pytest
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
