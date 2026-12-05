@@ -12,7 +12,7 @@ ROOT = Path(__file__).parents[2]
 THRESHOLDS = load_thresholds(ROOT / "config" / "thresholds.yaml")
 NAMES = ["nominal", "thermal-drift-acidification", "turbidity-spike"]
 DAY_MINUTES = range(24 * 60 + 1)
-WINDOW_MINUTES = 15
+WINDOW_MINUTES = int(THRESHOLDS.trend_window_minutes)
 
 
 def load(name: str):

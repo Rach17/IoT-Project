@@ -6,7 +6,9 @@ from simulator.sensors import SENSOR_TRAITS, Sensor
 
 
 class Station:
-    """The same `seed`, `station_id` and Scenario give the same sequence of Readings."""
+    """Readings repeat exactly when the `seed`, `station_id`, Scenario, Acceleration Factor and
+    sequence of `elapsed_s` values are the same.
+    """
 
     def __init__(
         self,

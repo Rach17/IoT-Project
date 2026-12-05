@@ -1,6 +1,7 @@
-# A sudden turbidity spike, such as runoff after heavy rain: Trend Alarm, then a Threshold Alarm
-# that goes Warning, Critical (82 NTU at the peak), Warning and clears. The fast fall opens a
-# Trend Alarm too (ADR 0003). Temperature and pH behave as in nominal.yaml.
+# A sudden turbidity spike, such as runoff after heavy rain. A Threshold Alarm goes Warning,
+# Critical (82 NTU at the peak), Warning and clears. The fast rise also opens a Trend Alarm, at
+# almost the same moment as the Threshold Alarm, and so does the fast fall (ADR 0003).
+# Temperature and pH behave as in nominal.yaml.
 #
 # The spike starts 20 min into the Scenario and is over 50 min later: with
 # ACCELERATION_FACTOR=60, from 20 s to 70 s of real time.
