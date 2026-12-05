@@ -1,0 +1,23 @@
+# Starting thresholds, loaded by every Backend when it is set up. Changing a threshold at runtime
+# is done in each Backend's own tool.
+#
+# A value exactly on a threshold gets the milder Severity: compare with ">" and "<", never
+# ">=" or "<=" (ADR 0003). Expected results are listed in severity-cases.yaml.
+
+temperature: # °C
+  warning: {below: 15, above: 25}
+  critical: {below: 10, above: 30}
+  trend_per_hour: 2
+
+ph:
+  warning: {below: 6.5, above: 8.5}
+  critical: {below: 6.0, above: 9.0}
+  trend_per_hour: 0.5
+
+turbidity: # NTU
+  warning: {above: 5}
+  critical: {above: 50}
+  trend_per_hour: 20
+
+# Sliding window of the Trend Alarms, in physical (Scenario) minutes.
+trend_window_minutes: 15

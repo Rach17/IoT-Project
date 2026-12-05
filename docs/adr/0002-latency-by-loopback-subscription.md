@@ -4,5 +4,5 @@ End-to-end latency is the time from a reading's `ts` (real wall-clock time, neve
 
 ## Consequences
 
-- The scenario acceleration factor only compresses the scenario script. `ts` stays real time, which is why Trend Alarm slope thresholds are divided by the acceleration factor.
+- The scenario acceleration factor only compresses the scenario script. `ts` stays real time, which is why the slope measured for a Trend Alarm is divided by the acceleration factor (ADR 0003).
 - Measurement runs (latency, bandwidth, load) always run without acceleration.

@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled and the Python workspace is in place. The components are still stubs. The Docker Compose stack, contracts and CI arrive in the walking-skeleton PR (`chore/walking-skeleton`).
+> **Status:** the design is settled, and the Python workspace and the shared `contracts` package are in place. The other components are still stubs. The Docker Compose stack and CI come next; each step has a GitHub issue.
 
 ## Read these first
 
@@ -60,6 +60,7 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Integration tests (need Docker services up) | `uv run pytest -m integration` |
 | Add a dependency to one package | `uv add --package simulator aiomqtt` |
 | Add a dev tool | `uv add --dev <tool>` |
+| Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |
 
 Docker Compose commands will be added here once the stack exists. The plan is one `docker-compose.yml` with one profile per Backend (`thingsboard`, `custom`, `tig`).
 
@@ -68,14 +69,14 @@ Docker Compose commands will be added here once the stack exists. The plan is on
 The Python code is a **uv workspace**. Each component is its own package, and they all share one lockfile (`uv.lock`).
 
 ```
-contracts/            shared contract: Telemetry Message model, thresholds loader, topics/paths, sent-log record
+contracts/            shared contract: Telemetry Message model and JSON Schema, thresholds rules, topics/paths, sent-log record
 simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI
 backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, dashboard
 backends/thingsboard/ rule chains, dashboards, provisioning script (planned)
 backends/tig/         Telegraf, InfluxDB and Grafana provisioning (planned)
 bench/                latency client, pcap analysis, docker-stats sampler, charts
 tests/                all tests, one folder per package: tests/contracts/, tests/simulator/, ...
-config/               thresholds.yaml, the single source of default thresholds (planned)
+config/               thresholds.yaml (starting thresholds) and severity-cases.yaml (expected results)
 scenarios/            YAML Scenarios: nominal, turbidity spike, thermal drift + acidification (planned)
 docs/adr/             Architecture Decision Records
 docs/diagrams/        D2 sources rendered to SVG (planned)
@@ -122,7 +123,7 @@ The full details are in [`CLAUDE.md`](CLAUDE.md). These are the rules that are e
 
 - **Everything is in English:** identifiers, comments, docs, report and slides.
 - **The canonical Telemetry Message** is `{"station_id", "seq", "ts", "temperature", "ph", "turbidity"}`. `ts` is wall-clock epoch milliseconds (UTC), even when a Scenario is accelerated. Backend-specific formats, such as ThingsBoard's `{"ts", "values"}`, are produced by encoders in the simulator, never by changing the contract.
-- **Thresholds come from `config/thresholds.yaml`.** Never hard-code a threshold in a Backend. All three Backends must alarm on exactly the same values.
+- **Thresholds come from `config/thresholds.yaml`.** Never hard-code a threshold in a Backend. All three Backends must alarm on exactly the same values: a value exactly on a threshold gets the milder Severity, and `config/severity-cases.yaml` lists the expected results ([ADR 0003](docs/adr/0003-contract-rules.md)).
 - **Alarm rules:** at most one active Threshold Alarm and one active Trend Alarm per (Station, Parameter). A Threshold Alarm changes severity in place, and clears when the Parameter is Compliant again.
 - **Tests go in `tests/<package>/`, never inside a package folder.** Pytest runs in importlib mode, and a test under, for example, `contracts/tests/` would hide the real `contracts` package.
 - **Pin every Docker image to an exact version** (`postgres:17.x`, never `postgres:latest`), so that measurements can be reproduced.

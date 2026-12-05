@@ -1,0 +1,47 @@
+# Expected Severity at and around every threshold. Every Backend must give these results,
+# whatever it is written in. A value exactly on a threshold gets the milder Severity (ADR 0003).
+# These cases assume the starting values in thresholds.yaml.
+
+temperature: # °C
+  - {value: -2.0, severity: critical}
+  - {value: 9.9, severity: critical}
+  - {value: 10.0, severity: warning}
+  - {value: 10.1, severity: warning}
+  - {value: 14.9, severity: warning}
+  - {value: 15.0, severity: compliant}
+  - {value: 15.1, severity: compliant}
+  - {value: 20.0, severity: compliant}
+  - {value: 24.9, severity: compliant}
+  - {value: 25.0, severity: compliant}
+  - {value: 25.1, severity: warning}
+  - {value: 29.9, severity: warning}
+  - {value: 30.0, severity: warning}
+  - {value: 30.1, severity: critical}
+  - {value: 45.0, severity: critical}
+
+ph:
+  - {value: 0.0, severity: critical}
+  - {value: 5.99, severity: critical}
+  - {value: 6.0, severity: warning}
+  - {value: 6.01, severity: warning}
+  - {value: 6.49, severity: warning}
+  - {value: 6.5, severity: compliant}
+  - {value: 6.51, severity: compliant}
+  - {value: 7.0, severity: compliant}
+  - {value: 8.49, severity: compliant}
+  - {value: 8.5, severity: compliant}
+  - {value: 8.51, severity: warning}
+  - {value: 8.99, severity: warning}
+  - {value: 9.0, severity: warning}
+  - {value: 9.01, severity: critical}
+  - {value: 14.0, severity: critical}
+
+turbidity: # NTU
+  - {value: 0.0, severity: compliant}
+  - {value: 4.9, severity: compliant}
+  - {value: 5.0, severity: compliant}
+  - {value: 5.1, severity: warning}
+  - {value: 49.9, severity: warning}
+  - {value: 50.0, severity: warning}
+  - {value: 50.1, severity: critical}
+  - {value: 1000.0, severity: critical}
