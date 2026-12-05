@@ -7,12 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
-- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured.
+- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules.
 - Everything is in English, including identifiers, docs, report and slides.
 
 ## Current state
 
-Design is settled. The uv workspace exists; components are still stubs. Record every new command below with its exact form.
+Design is settled. The uv workspace and the `contracts` package exist; the other components are still stubs. Record every new command below with its exact form.
 
 ## Commands
 
@@ -21,6 +21,7 @@ Design is settled. The uv workspace exists; components are still stubs. Record e
 - `uv run pytest`: unit tests (integration tests are skipped by default).
 - `uv run pytest tests/simulator/test_smoke.py::test_package_imports`: a single test.
 - `uv run pytest -m integration`: integration tests, which need the Docker services running.
+- `uv run python -m contracts.schema > contracts/telemetry-message.schema.json`: regenerate the JSON Schema after changing the Telemetry Message (a test fails if it is stale).
 
 ## Workspace
 
@@ -38,8 +39,8 @@ uv workspace: members `contracts/` (shared contract, depended on by all others),
 ## Planned layout
 
 ```
-contracts/            Telemetry Message model, thresholds loader, topics and paths, sent-log record
-config/               thresholds.yaml (default thresholds, read by every backend's provisioning)
+contracts/            Telemetry Message model and JSON Schema, thresholds rules, topics and paths, sent-log record
+config/               thresholds.yaml (starting thresholds, read by every backend's provisioning), severity-cases.yaml
 tests/                one folder per workspace member
 simulator/            sensor profiles, scenario engine, CLI, per-backend adapters
 scenarios/            YAML scenarios (nominal, turbidity spike, thermal drift + acidification)
@@ -56,16 +57,16 @@ slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams
 
 - Canonical Telemetry Message (adapters convert it per backend, e.g. ThingsBoard's `{"ts", "values"}`):
   `{"station_id": "st-01", "seq": 1234, "ts": <epoch ms UTC, real time>, "temperature": °C, "ph": pH, "turbidity": NTU}`
-- `ts` is always wall-clock time, even when a scenario is accelerated. Trend Alarm slope thresholds are divided by the acceleration factor. Measurement runs use no acceleration.
-- Severity thresholds (configurable at runtime, identical in every backend):
+- `ts` is always wall-clock time, even when a scenario is accelerated. For Trend Alarms the slope measured on real `ts` is divided by the acceleration factor before it is compared with the physical rate, and the window covers 15 min ÷ factor of real time; only physical values are shown. Measurement runs use no acceleration.
+- Severity thresholds (identical in every backend; `config/thresholds.yaml` holds the starting values, and each backend offers runtime changes in its own tool). A value exactly on a threshold gets the milder Severity (compare with `>` and `<`); check rules against `config/severity-cases.yaml`:
 
   | Parameter | Compliant | Warning | Critical |
   |---|---|---|---|
   | Temperature (°C) | 15–25 | 10–15 or 25–30 | <10 or >30 |
   | pH | 6.5–8.5 | 6.0–6.5 or 8.5–9.0 | <6.0 or >9.0 |
-  | Turbidity (NTU) | <5 | 5–50 | >50 |
+  | Turbidity (NTU) | ≤5 | 5–50 | >50 |
 
-- Trend Alarms (physical rates over a 15 min sliding window): temperature >2 °C/h, pH >0.5/h, turbidity >20 NTU/h. Severity is always Warning.
+- Trend Alarms (physical rates over a 15 min sliding window): temperature >2 °C/h, pH >0.5/h, turbidity >20 NTU/h, rising or falling. Severity is always Warning.
 - Alarm lifecycle: at most one active Threshold Alarm and one active Trend Alarm per (Station, Parameter). A Threshold Alarm's severity moves up and down within the same alarm, and it clears automatically when the parameter returns to Compliant.
 - The Custom backend must broadcast stored readings over WebSocket, because latency is measured through that broadcast (ADR 0002).
 

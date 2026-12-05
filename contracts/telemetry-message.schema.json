@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "description": "What a Station sends at one instant: one Reading per Parameter.\n\nOnly physically impossible values are rejected: a rejected message counts as loss in the\nmeasurements, so a valid Scenario must never be turned away.",
+  "properties": {
+    "station_id": {
+      "pattern": "^st-[0-9]{2,}$",
+      "title": "Station Id",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "ts": {
+      "description": "Epoch milliseconds UTC, wall-clock time",
+      "exclusiveMaximum": 10000000000000,
+      "minimum": 1000000000000,
+      "title": "Ts",
+      "type": "integer"
+    },
+    "temperature": {
+      "description": "°C",
+      "title": "Temperature",
+      "type": "number"
+    },
+    "ph": {
+      "maximum": 14,
+      "minimum": 0,
+      "title": "Ph",
+      "type": "number"
+    },
+    "turbidity": {
+      "description": "NTU",
+      "minimum": 0,
+      "title": "Turbidity",
+      "type": "number"
+    }
+  },
+  "required": [
+    "station_id",
+    "seq",
+    "ts",
+    "temperature",
+    "ph",
+    "turbidity"
+  ],
+  "title": "TelemetryMessage",
+  "type": "object"
+}
