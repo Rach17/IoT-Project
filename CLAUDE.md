@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
-- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends.
+- Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends; 0006 covers how the Trend Alarm slope is computed.
 - Everything is in English, including identifiers, docs, report and slides.
 
 ## Current state
@@ -76,7 +76,7 @@ slides/               reveal.js deck, reusing SVGs from bench/ and docs/diagrams
   | pH | 6.5–8.5 | 6.0–6.5 or 8.5–9.0 | <6.0 or >9.0 |
   | Turbidity (NTU) | ≤5 | 5–50 | >50 |
 
-- Trend Alarms (physical rates over a 15 min sliding window): temperature >2 °C/h, pH >0.5/h, turbidity >20 NTU/h, rising or falling. Severity is always Warning.
+- Trend Alarms (physical rates over a 15 min sliding window): temperature >2 °C/h, pH >0.5/h, turbidity >20 NTU/h, rising or falling. Severity is always Warning. The slope is the least-squares fit of the raw Readings against `ts`, and counts only when the Readings span at least 80 % of the window (ADR 0006).
 - Alarm lifecycle: at most one active Threshold Alarm and one active Trend Alarm per (Station, Parameter). A Threshold Alarm's severity moves up and down within the same alarm, and it clears automatically when the parameter returns to Compliant.
 - The Custom backend must broadcast stored readings over WebSocket, because latency is measured through that broadcast (ADR 0002).
 
