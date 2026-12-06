@@ -94,7 +94,8 @@ services:
       <<: *healthcheck
       test: ["CMD", "mosquitto_sub", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
 
-  # Custom Backend: ingestion over HTTP and MQTT, storage, WebSocket broadcast and read API.
+  # Custom Backend: ingestion over HTTP and MQTT, storage, WebSocket broadcast, read API, Alarms
+  # and the web dashboard (http://127.0.0.1:8000/).
   custom:
     build: {context: ., dockerfile: backends/custom/Dockerfile}
     profiles: [custom]

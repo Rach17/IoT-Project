@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water quality · Custom Backend</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Water quality</h1>
+    <span class="subtitle">Custom Backend</span>
+    <label class="span-picker">Last
+      <select id="span">
+        <option value="2">2 min</option>
+        <option value="5" selected>5 min</option>
+        <option value="15">15 min</option>
+        <option value="60">1 h</option>
+      </select>
+    </label>
+    <span id="connection" class="connection" data-state="connecting">connecting</span>
+  </header>
+
+  <main>
+    <nav aria-label="Stations">
+      <h2>Stations</h2>
+      <ul id="stations"><li class="empty">No Station has sent yet.</li></ul>
+    </nav>
+
+    <section class="station" aria-labelledby="station-title">
+      <h2 id="station-title">No Station selected</h2>
+      <div class="tiles" id="tiles"></div>
+      <div class="charts" id="charts"></div>
+    </section>
+
+    <section class="alarms" aria-labelledby="alarms-title">
+      <h2 id="alarms-title">Active Alarms <span id="alarm-count" class="count">0</span></h2>
+      <table>
+        <thead>
+          <tr><th>Station</th><th>Parameter</th><th>Kind</th><th>Severity</th><th>Opened</th><th>Updated</th></tr>
+        </thead>
+        <tbody id="active-alarms"></tbody>
+      </table>
+      <h3>Recently cleared</h3>
+      <table>
+        <thead>
+          <tr><th>Station</th><th>Parameter</th><th>Kind</th><th>Severity</th><th>Opened</th><th>Cleared</th></tr>
+        </thead>
+        <tbody id="cleared-alarms"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <template id="tile-template">
+    <div class="tile" data-severity="compliant">
+      <div class="tile-label"></div>
+      <div class="tile-value"></div>
+      <div class="tile-badges"></div>
+    </div>
+  </template>
+</body>
+</html>

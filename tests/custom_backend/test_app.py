@@ -262,3 +262,19 @@ def test_a_telemetry_message_is_kept_and_broadcast_even_if_its_alarm_cannot_be_k
 
         assert response.status_code == 204
         assert subscriber.receive_json() == MESSAGE | {"ph": 5.0}
+
+
+def test_the_dashboard_is_served_at_the_root(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<title>Water quality" in response.text
+
+
+def test_the_dashboards_script_and_stylesheet_are_served(client):
+    page = client.get("/").text
+    for path, media_type in (("dashboard.js", "javascript"), ("dashboard.css", "text/css")):
+        assert f'"{path}"' in page
+        response = client.get(f"/{path}")
+        assert response.status_code == 200
+        assert media_type in response.headers["content-type"]
