@@ -13,7 +13,8 @@ from pathlib import Path
 import asyncpg
 import pytest
 
-from contracts import TelemetryMessage
+from contracts import Parameter, Severity, TelemetryMessage, load_thresholds
+from custom_backend.alarms import Alarm, AlarmKind
 from custom_backend.store import PostgresStore
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,7 +61,7 @@ async def with_store(database: str, body) -> None:
     await store.open()
     try:
         async with store.pool.acquire() as connection:
-            await connection.execute("TRUNCATE telemetry_message")
+            await connection.execute("TRUNCATE telemetry_message, alarm, thresholds")
         await body(store)
     finally:
         await store.close()
@@ -109,5 +110,60 @@ def test_the_schema_is_created_once_and_kept(database):
             assert await again.latest() == [message(0)]
         finally:
             await again.close()
+
+    asyncio.run(with_store(database, body))
+
+
+def alarm(opened_at: int, station_id: str = "st-01", **changes) -> Alarm:
+    return Alarm(
+        station_id=station_id,
+        parameter=Parameter.PH,
+        kind=AlarmKind.THRESHOLD,
+        severity=Severity.WARNING,
+        opened_at=opened_at,
+        updated_at=opened_at,
+    ).model_copy(update=changes)
+
+
+def test_an_alarm_is_kept_in_its_latest_state(database):
+    async def body(store: PostgresStore) -> None:
+        opened = alarm(TS)
+        await store.save_alarms([opened])
+        assert await store.alarms() == [opened]
+
+        cleared = opened.model_copy(
+            update={"severity": Severity.CRITICAL, "updated_at": TS + 200, "cleared_at": TS + 401}
+        )
+        await store.save_alarms([cleared])
+        assert await store.alarms() == [cleared]
+
+    asyncio.run(with_store(database, body))
+
+
+def test_alarms_are_selected_like_the_in_memory_store_does(database):
+    async def body(store: PostgresStore) -> None:
+        cleared = alarm(TS, cleared_at=TS + 1)
+        active = alarm(TS + 2, kind=AlarmKind.TREND)
+        other = alarm(TS + 3, "st-02", parameter=Parameter.TURBIDITY, severity=Severity.CRITICAL)
+        await store.save_alarms([cleared, active, other])
+
+        assert await store.alarms() == [other, active, cleared]
+        assert await store.alarms(active=True) == [other, active]
+        assert await store.alarms(active=False) == [cleared]
+        assert await store.alarms(station_id="st-01", limit=1) == [active]
+
+    asyncio.run(with_store(database, body))
+
+
+def test_thresholds_are_kept_and_replaced(database):
+    async def body(store: PostgresStore) -> None:
+        thresholds = load_thresholds(ROOT / "config" / "thresholds.yaml")
+        assert await store.thresholds() is None
+
+        await store.save_thresholds(thresholds)
+        changed = thresholds.model_copy(update={"trend_window_minutes": 10.0})
+        await store.save_thresholds(changed)
+
+        assert await store.thresholds() == changed
 
     asyncio.run(with_store(database, body))

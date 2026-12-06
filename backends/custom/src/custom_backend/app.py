@@ -1,4 +1,4 @@
-"""The Custom Backend's web service: ingestion, WebSocket broadcast and read API."""
+"""The Custom Backend's web service: ingestion, WebSocket broadcast, read API and Alarms."""
 
 import asyncio
 import logging
@@ -9,7 +9,8 @@ from typing import Annotated
 from fastapi import FastAPI, Query, Request, Response, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
-from contracts import TelemetryMessage, routes
+from contracts import TelemetryMessage, Thresholds, routes
+from custom_backend.alarms import Alarm, AlarmEngine
 from custom_backend.broadcast import Broadcaster
 from custom_backend.store import Store
 
@@ -19,6 +20,8 @@ log = logging.getLogger(__name__)
 # full measurement runs.
 DEFAULT_HISTORY = 18_000
 MAX_HISTORY = 100_000
+DEFAULT_ALARMS = 1_000
+MAX_ALARMS = 10_000
 
 # Where MQTT publishes come from: (topic, payload) pairs, for as long as the app runs.
 MqttSource = Callable[[], AsyncIterator[tuple[str, bytes]]]
@@ -29,16 +32,68 @@ def parse(body: bytes) -> TelemetryMessage:
     return TelemetryMessage.model_validate_json(body)
 
 
-class Ingestor:
-    """Stores a Telemetry Message and, the first time it arrives, broadcasts it."""
+class AlarmKeeper:
+    """The Alarm rules, fed with each new Telemetry Message, and what they decided, kept."""
 
-    def __init__(self, store: Store, broadcaster: Broadcaster) -> None:
+    def __init__(
+        self, store: Store, *, starting_thresholds: Thresholds, acceleration_factor: float
+    ) -> None:
+        self._store = store
+        self._starting_thresholds = starting_thresholds
+        self._acceleration_factor = acceleration_factor
+        self._engine: AlarmEngine | None = None
+        # Keeps the Store's writes in the order the rules decided them, so an older state of an
+        # Alarm never overwrites a newer one.
+        self._lock = asyncio.Lock()
+
+    @property
+    def engine(self) -> AlarmEngine:
+        if self._engine is None:
+            raise RuntimeError("the Alarm rules are not started")
+        return self._engine
+
+    async def start(self) -> None:
+        """Take up the kept thresholds and active Alarms, or keep the starting thresholds."""
+        thresholds = await self._store.thresholds()
+        if thresholds is None:
+            thresholds = self._starting_thresholds
+            await self._store.save_thresholds(thresholds)
+        self._engine = AlarmEngine(
+            thresholds,
+            acceleration_factor=self._acceleration_factor,
+            active=await self._store.alarms(active=True),
+        )
+
+    async def evaluate(self, message: TelemetryMessage) -> None:
+        async with self._lock:
+            changed = self.engine.evaluate(message)
+            if not changed:
+                return
+            try:
+                await self._store.save_alarms(changed)
+            except Exception:
+                # The rules have moved on; the Store catches up the next time each Alarm changes.
+                log.exception("could not keep %d Alarm changes", len(changed))
+
+    async def set_thresholds(self, thresholds: Thresholds) -> None:
+        async with self._lock:
+            await self._store.save_thresholds(thresholds)
+            self.engine.thresholds = thresholds
+
+
+class Ingestor:
+    """Stores a Telemetry Message and, the first time it arrives, broadcasts it and checks it."""
+
+    def __init__(self, store: Store, broadcaster: Broadcaster, alarms: AlarmKeeper) -> None:
         self._store = store
         self._broadcaster = broadcaster
+        self._alarms = alarms
 
     async def ingest(self, message: TelemetryMessage) -> None:
         if await self._store.add(message):
+            # Broadcast first: End-to-end Latency is measured through it (ADR 0002).
             self._broadcaster.publish(message.model_dump_json())
+            await self._alarms.evaluate(message)
 
     async def ingest_publish(self, topic: str, payload: bytes) -> None:
         """Ingest an MQTT publish; drop it, with a warning, if it is not a valid one."""
@@ -61,13 +116,24 @@ class Ingestor:
                 log.exception("could not store a publish on %s", topic)
 
 
-def create_app(store: Store, *, mqtt: MqttSource | None = None) -> FastAPI:
+def create_app(
+    store: Store,
+    *,
+    thresholds: Thresholds,
+    acceleration_factor: float = 1.0,
+    mqtt: MqttSource | None = None,
+) -> FastAPI:
+    """`thresholds` are the starting ones, used only if the Store keeps none yet."""
     broadcaster = Broadcaster()
-    ingestor = Ingestor(store, broadcaster)
+    alarms = AlarmKeeper(
+        store, starting_thresholds=thresholds, acceleration_factor=acceleration_factor
+    )
+    ingestor = Ingestor(store, broadcaster, alarms)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await store.open()
+        await alarms.start()
         consumer = asyncio.create_task(ingestor.consume(mqtt)) if mqtt else None
         try:
             yield
@@ -100,6 +166,25 @@ def create_app(store: Store, *, mqtt: MqttSource | None = None) -> FastAPI:
         limit: Annotated[int, Query(ge=1, le=MAX_HISTORY)] = DEFAULT_HISTORY,
     ) -> list[TelemetryMessage]:
         return await store.history(station_id, since=since, limit=limit)
+
+    @app.get("/api/alarms")
+    async def list_alarms(
+        active: Annotated[bool | None, Query(description="only active, or only cleared")] = None,
+        station_id: str | None = None,
+        limit: Annotated[int, Query(ge=1, le=MAX_ALARMS)] = DEFAULT_ALARMS,
+    ) -> list[Alarm]:
+        """Alarms, most recently opened first."""
+        return await store.alarms(active=active, station_id=station_id, limit=limit)
+
+    @app.get("/api/thresholds")
+    async def get_thresholds() -> Thresholds:
+        return alarms.engine.thresholds
+
+    @app.put("/api/thresholds")
+    async def put_thresholds(thresholds: Thresholds) -> Thresholds:
+        """Replace every threshold; the Alarm rules apply them from the next Reading."""
+        await alarms.set_thresholds(thresholds)
+        return thresholds
 
     @app.get("/health")
     async def health() -> dict[str, str]:

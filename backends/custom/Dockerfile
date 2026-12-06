@@ -19,6 +19,9 @@ COPY backends/custom backends/custom
 RUN --mount=from=uv,source=/uv,target=/bin/uv \
     uv sync --frozen --no-dev --no-editable --package custom-backend
 
+# The starting thresholds, read from /app/config on the first start (`--thresholds` by default).
+COPY config/thresholds.yaml config/
+
 RUN useradd --system --no-create-home backend
 USER backend
 EXPOSE 8000

@@ -1,14 +1,18 @@
 """`custom-backend`: runs the Custom Backend's web service with its MQTT subscription.
 
 Configured from the environment: on the host run it with `uv run --env-file .env custom-backend`.
+The starting thresholds are read from `config/thresholds.yaml` (or `--thresholds`) only the first
+time it starts on an empty database; after that the database holds the current ones.
 """
 
 import argparse
 import logging
 import os
+from pathlib import Path
 
 import uvicorn
 
+from contracts import load_thresholds
 from custom_backend.app import create_app
 from custom_backend.mqtt import mqtt_source
 from custom_backend.store import PostgresStore
@@ -29,11 +33,14 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="custom-backend", description=__doc__)
     parser.add_argument("--host", default="127.0.0.1", help="address to listen on")
     parser.add_argument("--port", type=int, default=HTTP_PORT)
+    parser.add_argument("--thresholds", type=Path, default=Path("config/thresholds.yaml"))
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     app = create_app(
         PostgresStore(database_url()),
+        thresholds=load_thresholds(args.thresholds),
+        acceleration_factor=float(os.environ.get("ACCELERATION_FACTOR", "1")),
         mqtt=mqtt_source(
             os.environ.get("MQTT_HOST", "localhost"), int(os.environ.get("MQTT_PORT", "1883"))
         ),
