@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated
 
+import anyio
 from fastapi import FastAPI, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
@@ -197,32 +198,31 @@ def create_app(
 
     @app.websocket("/ws/telemetry")
     async def telemetry_feed(websocket: WebSocket) -> None:
-        await websocket.accept()
+        # Subscribed before the handshake completes, so that anything broadcast once the client
+        # sees it accepted is not missed.
         with broadcaster.subscribe() as subscription:
+            await websocket.accept()
+            # A task group, not bare asyncio tasks, so that cancelling the handler (a server
+            # shutting down, a test client leaving) reaches both halves and ends them together.
+            async with anyio.create_task_group() as group:
 
-            async def send() -> None:
-                while (text := await subscription.next()) is not None:
-                    await websocket.send_text(text)
-                # 1013 "try again later": this subscriber fell behind and missed messages.
-                await websocket.close(code=1013, reason="fell behind")
+                async def send() -> None:
+                    with suppress(WebSocketDisconnect):
+                        while (text := await subscription.next()) is not None:
+                            await websocket.send_text(text)
+                        # 1013 "try again later": this subscriber fell behind and missed messages.
+                        await websocket.close(code=1013, reason="fell behind")
+                    group.cancel_scope.cancel()
 
-            async def until_closed() -> None:
-                # Notices a client that leaves while nothing is broadcast, so its subscription
-                # does not wait for the next message to end. What it sends is ignored.
-                while (await websocket.receive())["type"] != "websocket.disconnect":
-                    pass
+                async def until_closed() -> None:
+                    # Notices a client that leaves while nothing is broadcast, so its subscription
+                    # does not wait for the next message to end. What it sends is ignored.
+                    while (await websocket.receive())["type"] != "websocket.disconnect":
+                        pass
+                    group.cancel_scope.cancel()
 
-            tasks = {asyncio.create_task(send()), asyncio.create_task(until_closed())}
-            try:
-                done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            finally:
-                for task in tasks:
-                    task.cancel()
-                await asyncio.gather(*tasks, return_exceptions=True)
-            for task in done:
-                if not task.cancelled() and isinstance(task.exception(), WebSocketDisconnect):
-                    continue
-                task.result()
+                group.start_soon(send)
+                group.start_soon(until_closed)
 
     # Mounted last, so the routes above are matched first.
     app.mount("/", StaticFiles(directory=DASHBOARD, html=True), name="dashboard")
