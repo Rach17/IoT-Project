@@ -94,7 +94,29 @@ services:
       <<: *healthcheck
       test: ["CMD", "mosquitto_sub", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
 
-  # Custom Backend. Its application service arrives with its code (issue #11).
+  # Custom Backend: ingestion over HTTP and MQTT, storage, WebSocket broadcast and read API.
+  custom:
+    build: {context: ., dockerfile: backends/custom/Dockerfile}
+    profiles: [custom]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      CUSTOM_DB_HOST: custom-db
+      CUSTOM_DB_NAME: ${CUSTOM_DB_NAME}
+      CUSTOM_DB_USER: ${CUSTOM_DB_USER}
+      CUSTOM_DB_PASSWORD: ${CUSTOM_DB_PASSWORD}
+      MQTT_HOST: mosquitto
+      ACCELERATION_FACTOR: ${ACCELERATION_FACTOR}
+    depends_on:
+      custom-db: {condition: service_healthy}
+      mosquitto: {condition: service_healthy}
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+
   custom-db:
     image: postgres:17.12-alpine
     profiles: [custom]
