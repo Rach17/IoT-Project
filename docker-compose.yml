@@ -157,7 +157,27 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_PLUGINS_PREINSTALL_DISABLED: "true"
       ACCELERATION_FACTOR: ${ACCELERATION_FACTOR}
-    volumes: ["grafana-data:/var/lib/grafana"]
+      # Read by the provisioning files (datasource and Alarm rules).
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./backends/tig/grafana/provisioning:/etc/grafana/provisioning-src:ro
+    # Grafana reads no variables in Alarm rules or dashboards, so the start-up command copies the
+    # provisioning and fills in the @TOKENS@ from the environment (tig_backend/grafana.py).
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        rm -rf /tmp/provisioning
+        cp -r /etc/grafana/provisioning-src /tmp/provisioning
+        sed -i -e "s|@ACCELERATION_FACTOR@|$${ACCELERATION_FACTOR}|g" \
+               -e "s|@INFLUXDB_BUCKET@|$${INFLUXDB_BUCKET}|g" \
+               /tmp/provisioning/alerting/alarms.yaml /tmp/provisioning/dashboards/water-quality.json
+        export GF_PATHS_PROVISIONING=/tmp/provisioning
+        exec /run.sh
     depends_on:
       influxdb: {condition: service_healthy}
     healthcheck:

@@ -120,7 +120,7 @@ contracts/            shared contract: Telemetry Message model and JSON Schema, 
 simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI, container with netem
 backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, dashboard
 backends/thingsboard/ ThingsBoard Backend (Python package `thingsboard_backend`): provisioning script; rule chains and dashboards (planned)
-backends/tig/         Telegraf, InfluxDB and Grafana provisioning (only a placeholder Telegraf config so far)
+backends/tig/         Telegraf config, Grafana provisioning (dashboard, Alarm rules) and `tig_backend`, which generates it from config/thresholds.yaml
 bench/                latency client, pcap analysis, docker-stats sampler, charts
 tests/                all tests, one folder per package (tests/contracts/, ...) and tests/compose/
 config/               thresholds.yaml (starting thresholds), severity-cases.yaml (expected results), mosquitto.conf
