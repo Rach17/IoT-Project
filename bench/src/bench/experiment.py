@@ -150,9 +150,11 @@ async def run_condition(condition: Condition, runs_dir: Path = Path("runs")) -> 
             raise RunFailed("the simulator ended before the sniffer could start")
         capture.result()  # raises if the sniffer did not start
     finally:
+        sampler_died = sampler.done() and not sampler.cancelled()
         sampler.cancel()
         with contextlib.suppress(asyncio.CancelledError, RuntimeError):
             await sampler
+        await docker("docker", "rm", "-f", simulator, check=False)  # left by an interrupt
         with contextlib.suppress(asyncio.CancelledError):
             capture.cancel()
             await capture
@@ -160,6 +162,8 @@ async def run_condition(condition: Condition, runs_dir: Path = Path("runs")) -> 
             await _collect_pcap(sniffer, run_dir / "wire.pcap")
         else:
             await docker("docker", "rm", "-f", sniffer, check=False)
+    if sampler_died:
+        raise RunFailed(f"{condition.run_id}: docker stats stopped during the run")
     if code:
         raise RunFailed(f"{condition.run_id}: bench measure failed (exit {code})")
 
