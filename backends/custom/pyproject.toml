@@ -3,7 +3,18 @@ name = "custom-backend"
 version = "0.1.0"
 description = "Custom Backend: FastAPI ingestion, PostgreSQL storage, WebSocket broadcast and dashboard"
 requires-python = ">=3.12,<3.13"
-dependencies = ["contracts"]
+dependencies = [
+    "aiomqtt>=2.5,<2.6",
+    "asyncpg>=0.32,<0.33",
+    "contracts",
+    "fastapi>=0.165,<0.166",
+    "pydantic>=2.10",
+    "uvicorn>=0.55,<0.56",
+    "websockets>=17,<18",
+]
+
+[project.scripts]
+custom-backend = "custom_backend.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

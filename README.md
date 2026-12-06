@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile, and ThingsBoard, once provisioned, stores them. No Backend raises Alarms yet, and the other components are still stubs. Each step has a GitHub issue.
+> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile, which ThingsBoard (once provisioned), TIG and the Custom Backend store. ThingsBoard and TIG raise Alarms; the Custom Backend broadcasts what it stores over WebSocket but has no Alarms or dashboard yet, and the bench is still a stub. Each step has a GitHub issue.
 
 ## Read these first
 
