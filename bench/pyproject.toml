@@ -3,7 +3,15 @@ name = "bench"
 version = "0.1.0"
 description = "Bench: latency client, pcap analysis, docker-stats sampler and charts"
 requires-python = ">=3.12,<3.13"
-dependencies = ["contracts"]
+dependencies = [
+    "contracts",
+    "httpx>=0.28,<1",
+    "pydantic>=2.10",
+    "websockets>=17,<18",
+]
+
+[project.scripts]
+bench = "bench.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
