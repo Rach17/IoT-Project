@@ -79,10 +79,18 @@ version = "0.1.0"
 source = { editable = "bench" }
 dependencies = [
     { name = "contracts" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "websockets" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "contracts", editable = "contracts" }]
+requires-dist = [
+    { name = "contracts", editable = "contracts" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "websockets", specifier = ">=17,<18" },
+]
 
 [[package]]
 name = "certifi"
