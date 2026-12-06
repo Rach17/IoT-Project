@@ -9,6 +9,7 @@ members = [
     "custom-backend",
     "simulator",
     "thingsboard-backend",
+    "tig-backend",
     "water-quality-iot",
 ]
 
@@ -333,6 +334,17 @@ requires-dist = [
 ]
 
 [[package]]
+name = "tig-backend"
+version = "0.1.0"
+source = { editable = "backends/tig" }
+dependencies = [
+    { name = "contracts" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "contracts", editable = "contracts" }]
+
+[[package]]
 name = "typing-extensions"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -363,6 +375,7 @@ dependencies = [
     { name = "custom-backend" },
     { name = "simulator" },
     { name = "thingsboard-backend" },
+    { name = "tig-backend" },
 ]
 
 [package.dev-dependencies]
@@ -378,6 +391,7 @@ requires-dist = [
     { name = "custom-backend", editable = "backends/custom" },
     { name = "simulator", editable = "simulator" },
     { name = "thingsboard-backend", editable = "backends/thingsboard" },
+    { name = "tig-backend", editable = "backends/tig" },
 ]
 
 [package.metadata.requires-dev]
