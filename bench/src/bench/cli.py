@@ -25,6 +25,8 @@ from bench.sources import CustomSource, Source, ThingsBoardSource, TigSource, no
 from contracts import SentRecord, sent_log_path
 
 PORTS = {"custom": 8000, "thingsboard": 8080, "tig": 8086}
+PROFILES = ("ideal", "4g", "degraded")
+VARIANT_PROTOCOL = {"qos1": "mqtt", "qos0": "mqtt", "keepalive": "http", "new_connection": "http"}
 GRACE_S = 3.0  # after the command ends, for the last Telemetry Messages to come through
 
 
@@ -104,7 +106,7 @@ def _finish(run_dir: Path, report: Report) -> None:
     print(format_report(report))
 
 
-async def _measure(args: argparse.Namespace, run_dir: Path) -> int:
+async def measure(args: argparse.Namespace, run_dir: Path) -> int:
     source = _source(args)
     arrivals: list[Arrival] = []
     ready = asyncio.Event()
@@ -159,15 +161,81 @@ def _parser() -> argparse.ArgumentParser:
     measure.add_argument("--runs-dir", type=Path, default=Path("runs"))
     measure.add_argument("command", nargs=argparse.REMAINDER, help="after `--`")
 
+    def conditions(command: argparse.ArgumentParser) -> None:
+        command.add_argument("--runs-dir", type=Path, default=Path("runs"))
+        command.add_argument(
+            "--keep-backend", action="store_true", help="use the Backend that is up; stop nothing"
+        )
+
+    run = sub.add_parser("run", help="one condition end to end: Latency, loss, bytes, CPU, RAM")
+    run.add_argument("--backend", required=True, choices=PORTS)
+    run.add_argument("--variant", required=True, choices=sorted(VARIANT_PROTOCOL))
+    run.add_argument("--profile", default="ideal", choices=PROFILES)
+    run.add_argument("--stations", type=int, default=1)
+    run.add_argument("--rep", type=int, default=1)
+    conditions(run)
+
+    matrix = sub.add_parser("matrix", help="the experiment matrix; runs already done are skipped")
+    matrix.add_argument("--backend", action="append", choices=PORTS, help="default: all")
+    matrix.add_argument("--profile", action="append", choices=PROFILES, help="default: all")
+    matrix.add_argument("--reps", type=int, default=3)
+    matrix.add_argument("--load", action="store_true", help="the load test (1, 10, 50 Stations)")
+    conditions(matrix)
+
+    charts = sub.add_parser("charts", help="draw SVG charts from the runs' result.json")
+    charts.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    charts.add_argument("--out", type=Path, default=Path("results/charts"))
+
     report = sub.add_parser("report", help="the figures of a measured run, again")
     report.add_argument("run_id")
     report.add_argument("--runs-dir", type=Path, default=Path("runs"))
     return parser
 
 
+def _experiment(args: argparse.Namespace) -> int:
+    from bench import experiment
+    from bench.charts import write_charts
+    from bench.matrix import Condition, conditions
+
+    try:
+        if args.action == "charts":
+            for path in write_charts(args.runs_dir, args.out):
+                print(path)
+            return 0
+        if args.action == "run":
+            todo = [
+                Condition(
+                    args.backend,
+                    VARIANT_PROTOCOL[args.variant],
+                    args.variant,
+                    args.profile,
+                    args.stations,
+                    args.rep,
+                )
+            ]
+        else:
+            todo = conditions(
+                tuple(args.backend or PORTS), tuple(args.profile or PROFILES), args.reps, args.load
+            )
+        failures = asyncio.run(
+            experiment.run_matrix(todo, args.runs_dir, switch=not args.keep_backend)
+        )
+    except KeyboardInterrupt:
+        print("bench: interrupted; run the same command to go on", file=sys.stderr)
+        return 130
+    except (OSError, ValueError, ValidationError, experiment.RunFailed) as error:
+        print(f"bench: {error}", file=sys.stderr)
+        return 1
+    for condition, reason in failures:
+        print(f"failed: {condition.run_id}: {reason}", file=sys.stderr)
+    return 1 if failures else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.action in ("run", "matrix", "charts"):
+        return _experiment(args)
     run_dir = sent_log_path(args.run_id, args.runs_dir).parent
     try:
         if args.action == "report":
@@ -180,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("give the simulator's command after `--`")
         if sent_log_path(args.run_id, args.runs_dir).exists():
             parser.error(f"run {args.run_id} already has a sent-log; use another --run-id")
-        return asyncio.run(_measure(args, run_dir))
+        return asyncio.run(measure(args, run_dir))
     except KeyboardInterrupt:
         print("bench: interrupted", file=sys.stderr)
         return 130
