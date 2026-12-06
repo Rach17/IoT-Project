@@ -5,6 +5,7 @@ config/severity-cases.yaml.
 """
 
 import math
+from collections.abc import Iterable
 from enum import StrEnum
 from pathlib import Path
 from typing import Self
@@ -124,3 +125,39 @@ def exceeds_trend_rate(
     check_acceleration_factor(acceleration_factor)
     physical_per_hour = measured_per_hour / acceleration_factor
     return abs(physical_per_hour) > thresholds.of(parameter).trend_per_hour
+
+
+# Share of the window the Readings must span for a slope to count (ADR 0006).
+TREND_MIN_FILL = 0.8
+
+
+def trend_rate_per_hour(
+    readings: Iterable[tuple[int, float]],
+    thresholds: Thresholds,
+    *,
+    acceleration_factor: float,
+) -> float | None:
+    """The physical rate of change per hour of one Parameter at one Station (ADR 0006), signed.
+
+    `readings` are (ts in epoch ms, value) pairs in any order. The window ends at the newest
+    Reading and includes its start. None when the Readings in it span less than 80 % of it: no
+    Trend Alarm opens then, and an active one keeps its state. This is the reference that other
+    implementations are checked against; it costs a pass over every Reading.
+    """
+    window_ms = trend_window_seconds(thresholds, acceleration_factor=acceleration_factor) * 1000
+    readings = list(readings)
+    if not readings:
+        return None
+    newest = max(ts for ts, _ in readings)
+    in_window = [(ts, value) for ts, value in readings if ts >= newest - window_ms]
+    oldest = min(ts for ts, _ in in_window)
+    if newest - oldest < TREND_MIN_FILL * window_ms:
+        return None
+    # Seconds from the window's first Reading, so the sums keep their precision.
+    xs = [(ts - oldest) / 1000 for ts, _ in in_window]
+    ys = [value for _, value in in_window]
+    n = len(xs)
+    x_mean, y_mean = sum(xs) / n, sum(ys) / n
+    spread = sum((x - x_mean) ** 2 for x in xs)
+    per_second = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys, strict=True)) / spread
+    return per_second * 3600 / acceleration_factor

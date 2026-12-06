@@ -19,6 +19,7 @@ from contracts.thresholds import (
     classify,
     exceeds_trend_rate,
     load_thresholds,
+    trend_rate_per_hour,
     trend_window_seconds,
 )
 
@@ -40,5 +41,6 @@ __all__ = [
     "routes",
     "sent_log_path",
     "station_ids",
+    "trend_rate_per_hour",
     "trend_window_seconds",
 ]

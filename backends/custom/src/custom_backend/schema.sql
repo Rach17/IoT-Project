@@ -15,3 +15,25 @@ CREATE TABLE IF NOT EXISTS telemetry_message (
     -- seq 0, so seq alone does not identify a message. The order serves a Station's history.
     PRIMARY KEY (station_id, ts, seq)
 );
+
+-- One row per Alarm, kept in its current state: a Threshold Alarm's Severity changes in place.
+-- At most one active Alarm of each kind per (Station, Parameter): the Alarm rules keep to it.
+-- Times are Reading ts, like the Telemetry Message's.
+CREATE TABLE IF NOT EXISTS alarm (
+    id          uuid        PRIMARY KEY,
+    station_id  text        NOT NULL,
+    parameter   text        NOT NULL,  -- temperature, ph or turbidity
+    kind        text        NOT NULL,  -- threshold or trend
+    severity    text        NOT NULL,  -- warning or critical; its last one once cleared
+    opened_at   timestamptz NOT NULL,
+    updated_at  timestamptz NOT NULL,  -- when the Severity last changed, or the Alarm opened
+    cleared_at  timestamptz            -- NULL while active
+);
+CREATE INDEX IF NOT EXISTS alarm_by_opening ON alarm (opened_at DESC);
+
+-- The current thresholds, as the JSON of contracts.Thresholds: one row, written the first time
+-- the Backend starts (from config/thresholds.yaml) and on each change at runtime.
+CREATE TABLE IF NOT EXISTS thresholds (
+    only_row boolean PRIMARY KEY DEFAULT true CHECK (only_row),
+    document jsonb   NOT NULL
+);
