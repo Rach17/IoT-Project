@@ -17,7 +17,8 @@ class Subscription:
         """The next Telemetry Message as JSON, or None once the subscriber has fallen behind."""
         return await self._queue.get()
 
-    def _offer(self, text: str) -> bool:
+    def offer(self, text: str) -> bool:
+        """Queue a message; False, with the end mark queued, if the subscriber is too far behind."""
         try:
             self._queue.put_nowait(text)
         except asyncio.QueueFull:
@@ -44,5 +45,5 @@ class Broadcaster:
 
     def publish(self, text: str) -> None:
         for subscription in list(self._subscriptions):
-            if not subscription._offer(text):
+            if not subscription.offer(text):
                 self._subscriptions.discard(subscription)

@@ -80,6 +80,11 @@ _COLUMNS = """station_id, seq, (EXTRACT(EPOCH FROM ts) * 1000)::bigint AS ts,
     temperature, ph, turbidity"""
 
 
+def _timestamp(epoch_ms: int) -> datetime:
+    # Exact: a float of seconds could round a millisecond away.
+    return _EPOCH + timedelta(milliseconds=epoch_ms)
+
+
 def _message(row: asyncpg.Record) -> TelemetryMessage:
     return TelemetryMessage(**dict(row))
 
@@ -113,8 +118,7 @@ class PostgresStore:
             RETURNING true""",
             message.station_id,
             message.seq,
-            # Exact: a float of seconds could round a millisecond away.
-            _EPOCH + timedelta(milliseconds=message.ts),
+            _timestamp(message.ts),
             message.temperature,
             message.ph,
             message.turbidity,
@@ -137,7 +141,7 @@ class PostgresStore:
             ORDER BY telemetry_message.ts DESC, seq DESC
             LIMIT $3""",
             station_id,
-            None if since is None else _EPOCH + timedelta(milliseconds=since),
+            None if since is None else _timestamp(since),
             limit,
         )
         return [_message(row) for row in reversed(rows)]

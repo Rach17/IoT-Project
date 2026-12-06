@@ -37,7 +37,7 @@ def test_a_posted_telemetry_message_is_broadcast_to_subscribers(client):
 
 
 def test_a_resent_telemetry_message_is_broadcast_once(client):
-    following = MESSAGE | {"seq": 8, "ts": MESSAGE["ts"] + 200}
+    following = at(8)
     with client.websocket_connect("/ws/telemetry") as subscriber:
         for message in (MESSAGE, MESSAGE, following):
             assert client.post("/api/telemetry", json=message).status_code == 204
@@ -88,7 +88,7 @@ def mqtt_source(publishes: list[tuple[str, bytes]], start: threading.Event):
 
 
 def test_telemetry_messages_published_over_mqtt_are_broadcast_and_bad_ones_dropped():
-    following = MESSAGE | {"seq": 8, "ts": MESSAGE["ts"] + 200}
+    following = at(8)
     publishes = [
         ("stations/st-01/telemetry", json.dumps(MESSAGE).encode()),
         ("stations/st-02/telemetry", json.dumps(MESSAGE).encode()),  # not its own topic
@@ -102,6 +102,32 @@ def test_telemetry_messages_published_over_mqtt_are_broadcast_and_bad_ones_dropp
         start.set()
         assert subscriber.receive_json() == MESSAGE
         assert subscriber.receive_json() == following
+
+
+class FailingOnceStore(MemoryStore):
+    """A database that fails one write, as during a restart."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.failed = False
+
+    async def add(self, message):
+        if not self.failed:
+            self.failed = True
+            raise ConnectionError("database restarting")
+        return await super().add(message)
+
+
+def test_mqtt_ingestion_goes_on_after_the_store_fails_once():
+    publishes = [
+        ("stations/st-01/telemetry", json.dumps(at(1)).encode()),
+        ("stations/st-01/telemetry", json.dumps(at(2)).encode()),
+    ]
+    start = threading.Event()
+    app = create_app(FailingOnceStore(), mqtt=mqtt_source(publishes, start))
+    with TestClient(app) as client, client.websocket_connect("/ws/telemetry") as subscriber:
+        start.set()
+        assert subscriber.receive_json() == at(2)
 
 
 @pytest.mark.parametrize(

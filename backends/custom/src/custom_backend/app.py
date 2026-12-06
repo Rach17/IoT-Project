@@ -24,6 +24,11 @@ MAX_HISTORY = 100_000
 MqttSource = Callable[[], AsyncIterator[tuple[str, bytes]]]
 
 
+def parse(body: bytes) -> TelemetryMessage:
+    """The one validation of both protocols, so they accept the same Telemetry Messages."""
+    return TelemetryMessage.model_validate_json(body)
+
+
 class Ingestor:
     """Stores a Telemetry Message and, the first time it arrives, broadcasts it."""
 
@@ -38,7 +43,7 @@ class Ingestor:
     async def ingest_publish(self, topic: str, payload: bytes) -> None:
         """Ingest an MQTT publish; drop it, with a warning, if it is not a valid one."""
         try:
-            message = TelemetryMessage.model_validate_json(payload)
+            message = parse(payload)
         except ValidationError as error:
             log.warning("dropped a publish on %s: %s", topic, error)
             return
@@ -49,7 +54,11 @@ class Ingestor:
 
     async def consume(self, source: MqttSource) -> None:
         async for topic, payload in source():
-            await self.ingest_publish(topic, payload)
+            try:
+                await self.ingest_publish(topic, payload)
+            except Exception:
+                # That publish is lost, but MQTT ingestion goes on, as HTTP's does after a 500.
+                log.exception("could not store a publish on %s", topic)
 
 
 def create_app(store: Store, *, mqtt: MqttSource | None = None) -> FastAPI:
@@ -73,9 +82,8 @@ def create_app(store: Store, *, mqtt: MqttSource | None = None) -> FastAPI:
 
     @app.post(routes.CUSTOM_HTTP_PATH, status_code=204)
     async def post_telemetry(request: Request) -> Response:
-        # Validated as the MQTT path does, from the raw body, so both accept the same messages.
         try:
-            message = TelemetryMessage.model_validate_json(await request.body())
+            message = parse(await request.body())
         except ValidationError as error:
             return Response(error.json(), status_code=422, media_type="application/json")
         await ingestor.ingest(message)
@@ -101,12 +109,29 @@ def create_app(store: Store, *, mqtt: MqttSource | None = None) -> FastAPI:
     async def telemetry_feed(websocket: WebSocket) -> None:
         await websocket.accept()
         with broadcaster.subscribe() as subscription:
-            try:
+
+            async def send() -> None:
                 while (text := await subscription.next()) is not None:
                     await websocket.send_text(text)
-            except WebSocketDisconnect:
-                return
-            # 1013 "try again later": this subscriber fell behind and missed messages.
-            await websocket.close(code=1013, reason="fell behind")
+                # 1013 "try again later": this subscriber fell behind and missed messages.
+                await websocket.close(code=1013, reason="fell behind")
+
+            async def until_closed() -> None:
+                # Notices a client that leaves while nothing is broadcast, so its subscription
+                # does not wait for the next message to end. What it sends is ignored.
+                while (await websocket.receive())["type"] != "websocket.disconnect":
+                    pass
+
+            tasks = {asyncio.create_task(send()), asyncio.create_task(until_closed())}
+            try:
+                done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+            for task in done:
+                if not task.cancelled() and isinstance(task.exception(), WebSocketDisconnect):
+                    continue
+                task.result()
 
     return app
