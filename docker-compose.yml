@@ -132,6 +132,11 @@ services:
   telegraf:
     image: telegraf:1.40.4-alpine
     profiles: [tig]
+    ports: ["127.0.0.1:8080:8080"] # HTTP input (the ThingsBoard Backend uses this port too, never at once)
+    environment:
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
     volumes: ["./backends/tig/telegraf.conf:/etc/telegraf/telegraf.conf:ro"]
     depends_on:
       mosquitto: {condition: service_healthy}
