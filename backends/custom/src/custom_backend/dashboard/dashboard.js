@@ -13,6 +13,8 @@ const THRESHOLD_POLL_MS = 10_000;
 const RENDER_MS = 250;
 const STALE_MS = 10_000;
 const MAX_HISTORY = 100_000; // the read API's limit
+const CLEARED_FETCHED = 200;
+const CLEARED_SHOWN = 20;
 const SEVERITY_RANK = { compliant: 0, warning: 1, critical: 2 };
 
 const state = {
@@ -88,6 +90,8 @@ async function loadHistory() {
     });
   } catch (error) {
     console.error(error);
+    // Keep at least what arrived live meanwhile.
+    if (generation === state.loadGeneration) state.history = state.pending.sort(byTime);
   } finally {
     if (generation === state.loadGeneration) state.pending = null;
     state.dirty = true;
@@ -137,10 +141,11 @@ async function pollAlarms() {
     try {
       const [active, cleared] = await Promise.all([
         getJson("/api/alarms?active=true"),
-        getJson("/api/alarms?active=false&limit=20"),
+        getJson(`/api/alarms?active=false&limit=${CLEARED_FETCHED}`),
       ]);
       state.active = active;
-      state.cleared = cleared;
+      // The API lists the most recently opened first; show the most recently cleared.
+      state.cleared = cleared.sort((a, b) => b.cleared_at - a.cleared_at).slice(0, CLEARED_SHOWN);
       renderAlarms();
       renderStations();
       state.dirty = true;
@@ -196,26 +201,45 @@ function element(tag, props = {}, ...children) {
   return node;
 }
 
+const stationItems = new Map(); // station_id -> its list item, kept so clicks and focus survive
+
+function stationItem(station) {
+  let item = stationItems.get(station);
+  if (!item) {
+    item = element(
+      "li",
+      {},
+      element(
+        "button",
+        { type: "button", onclick: () => select(station) },
+        element("span", { className: "station-name" }, element("span", { className: "dot" }), station),
+        element("span", { className: "station-age" }),
+      ),
+    );
+    stationItems.set(station, item);
+  }
+  return item;
+}
+
 function renderStations() {
-  const list = $("stations");
   const stations = [...state.latest.keys()].sort();
   if (!stations.length) return;
   const now = Date.now();
-  list.replaceChildren(
-    ...stations.map((station) => {
-      const dot = element("span", { className: "dot" });
-      dot.dataset.severity = worstSeverity(station);
-      const since = now - state.latest.get(station).ts;
-      const button = element(
-        "button",
-        { type: "button", onclick: () => select(station) },
-        element("span", { className: "station-name" }, dot, station),
-        element("span", { className: `station-age${since > STALE_MS ? " stale" : ""}` }, age(since)),
-      );
-      button.setAttribute("aria-current", String(station === state.selected));
-      return element("li", {}, button);
-    }),
-  );
+  const items = stations.map((station) => {
+    const item = stationItem(station);
+    const since = now - state.latest.get(station).ts;
+    item.querySelector(".dot").dataset.severity = worstSeverity(station);
+    const ageElement = item.querySelector(".station-age");
+    ageElement.textContent = age(since);
+    ageElement.classList.toggle("stale", since > STALE_MS);
+    item.firstElementChild.setAttribute("aria-current", String(station === state.selected));
+    return item;
+  });
+  const list = $("stations");
+  // Rebuilt only when a Station appears, so a click is never lost to a rebuild.
+  if (items.some((item, i) => list.children[i] !== item) || list.children.length !== items.length) {
+    list.replaceChildren(...items);
+  }
 }
 
 function renderTiles() {
@@ -271,7 +295,7 @@ function renderAlarms() {
     (a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || b.opened_at - a.opened_at,
   );
   fillTable($("active-alarms"), active, (alarm) => alarm.updated_at, "No active Alarm.");
-  fillTable($("cleared-alarms"), state.cleared.filter((a) => a.cleared_at !== null), (alarm) => alarm.cleared_at, "None yet.");
+  fillTable($("cleared-alarms"), state.cleared, (alarm) => alarm.cleared_at, "None yet.");
   const count = $("alarm-count");
   count.textContent = String(active.length);
   count.classList.toggle("nonzero", active.length > 0);
@@ -458,7 +482,12 @@ function start() {
     loadHistory();
   });
   window.addEventListener("resize", () => (state.dirty = true));
-  const wanted = decodeURIComponent(location.hash.slice(1));
+  let wanted = "";
+  try {
+    wanted = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    // A malformed hash: the first Station to send is shown instead.
+  }
   if (wanted) select(wanted);
   pollThresholds();
   pollAlarms();
