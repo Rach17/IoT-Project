@@ -4,9 +4,11 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from contracts import TelemetryMessage, Thresholds, routes
@@ -22,6 +24,9 @@ DEFAULT_HISTORY = 18_000
 MAX_HISTORY = 100_000
 DEFAULT_ALARMS = 1_000
 MAX_ALARMS = 10_000
+
+# The static web dashboard, served at the root.
+DASHBOARD = Path(__file__).parent / "dashboard"
 
 # Where MQTT publishes come from: (topic, payload) pairs, for as long as the app runs.
 MqttSource = Callable[[], AsyncIterator[tuple[str, bytes]]]
@@ -219,4 +224,6 @@ def create_app(
                     continue
                 task.result()
 
+    # Mounted last, so the routes above are matched first.
+    app.mount("/", StaticFiles(directory=DASHBOARD, html=True), name="dashboard")
     return app
