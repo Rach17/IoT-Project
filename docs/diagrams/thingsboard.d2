@@ -1,0 +1,45 @@
+# ThingsBoard Backend (profile thingsboard).
+direction: right
+
+sim: Simulator
+
+tb: ThingsBoard 4.3 {
+  mqtt: "MQTT transport :1883\ntoken = station_id"
+  http: "HTTP transport :8080\n/api/v1/{token}/telemetry"
+  chain: "Rule chain Station\n(Threshold Alarms)"
+  cf: "Calculated fields\n(Trend slope + Trend Alarms)"
+  attrs: "Customer attributes\n(thresholds, acceleration_factor)"
+  ws: "WebSocket\n(latest-value subscription)"
+  dash: "Water quality dashboard\n(threshold form)"
+
+  mqtt -> chain
+  http -> chain
+  chain -> cf
+  attrs -> chain: reads {
+    style.stroke-dash: 4
+  }
+  attrs -> cf: reads {
+    style.stroke-dash: 4
+  }
+  chain -> ws
+  chain -> dash
+  cf -> dash
+}
+
+db: PostgreSQL 18 {
+  shape: cylinder
+}
+
+bench: bench measure
+
+prov: "thingsboard-provision\n(devices, profile, Customer,\nrule chain, dashboard)" {
+  shape: page
+}
+
+sim -> tb.mqtt: MQTT QoS 0 / 1
+sim -> tb.http: "HTTP keep-alive /\nnew connection"
+tb.chain -> db: telemetry + Alarms
+tb.ws -> bench: Readings
+prov -> tb: REST {
+  style.stroke-dash: 4
+}

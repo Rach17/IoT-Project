@@ -1,0 +1,37 @@
+# Custom Backend (profile custom).
+direction: right
+
+sim: Simulator
+
+mosq: "Mosquitto 2\nstations/+/telemetry"
+
+custom: Custom Backend (FastAPI, one process) {
+  mqtt: "MQTT source\nQoS 1, persistent session"
+  http: POST /api/telemetry
+  ingest: "Validate and store\n(key station_id, ts, seq)"
+  bcast: "WebSocket broadcast\n/ws/telemetry"
+  alarms: "AlarmEngine\nThreshold + Trend Alarms"
+  api: "Read API\n/api/stations, /telemetry,\n/api/alarms, /api/thresholds"
+  dash: "Static web dashboard\n(HTML + JS, served at /)"
+
+  mqtt -> ingest
+  http -> ingest
+  ingest -> bcast: first time only
+  ingest -> alarms: after broadcast
+  alarms -> api
+  api -> dash: history, Alarms
+  bcast -> dash: live Readings
+}
+
+db: "PostgreSQL 17\ntelemetry_message, alarm,\nthresholds" {
+  shape: cylinder
+}
+
+bench: bench measure
+
+sim -> mosq: MQTT QoS 0 / 1
+sim -> custom.http: "HTTP keep-alive /\nnew connection"
+mosq -> custom.mqtt
+custom.ingest -> db
+custom.alarms -> db
+custom.bcast -> bench: Readings
