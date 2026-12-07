@@ -1,0 +1,35 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 360' width='560' height='360' role='img' aria-label='End-to-end Latency, median, MQTT QoS 1, by number of Stations' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#222222'>
+<rect width='560' height='360' fill='white'/>
+<text x='64' y='24' font-size='15' font-weight='bold'>End-to-end Latency, median, MQTT QoS 1, by number of Stations</text>
+<rect x='64' y='33' width='12' height='12' fill='#1f6fb4'/>
+<text x='81' y='43'>ThingsBoard</text>
+<rect x='180' y='33' width='12' height='12' fill='#d9822b'/>
+<text x='197' y='43'>Custom</text>
+<rect x='261' y='33' width='12' height='12' fill='#4a9d6b'/>
+<text x='278' y='43'>TIG</text>
+<line x1='64' x2='530' y1='300.0' y2='300.0' stroke='#dddddd'/>
+<text x='58' y='304.0' text-anchor='end'>0</text>
+<line x1='64' x2='530' y1='217.3' y2='217.3' stroke='#dddddd'/>
+<text x='58' y='221.3' text-anchor='end'>5000</text>
+<line x1='64' x2='530' y1='134.7' y2='134.7' stroke='#dddddd'/>
+<text x='58' y='138.7' text-anchor='end'>10000</text>
+<line x1='64' x2='530' y1='52.0' y2='52.0' stroke='#dddddd'/>
+<text x='58' y='56.0' text-anchor='end'>15000</text>
+<text x='14' y='176' text-anchor='middle' transform='rotate(-90 14 176)'>ms</text>
+<text x='84.0' y='320' text-anchor='middle'>1</text>
+<text x='297.0' y='320' text-anchor='middle'>10</text>
+<text x='510.0' y='320' text-anchor='middle'>50</text>
+<text x='297' y='340' text-anchor='middle'>Stations</text>
+<path d='M84.0 299.0 L297.0 298.6 L510.0 297.8' stroke='#1f6fb4' stroke-width='2.5' fill='none'/>
+<circle cx='84.0' cy='299.0' r='4' fill='#1f6fb4'><title>ThingsBoard: 63.4 ms</title></circle>
+<circle cx='297.0' cy='298.6' r='4' fill='#1f6fb4'><title>ThingsBoard: 86.2 ms</title></circle>
+<circle cx='510.0' cy='297.8' r='4' fill='#1f6fb4'><title>ThingsBoard: 131 ms</title></circle>
+<path d='M84.0 299.9 L297.0 299.9 L510.0 240.0' stroke='#d9822b' stroke-width='2.5' fill='none'/>
+<circle cx='84.0' cy='299.9' r='4' fill='#d9822b'><title>Custom: 7.58 ms</title></circle>
+<circle cx='297.0' cy='299.9' r='4' fill='#d9822b'><title>Custom: 6.78 ms</title></circle>
+<circle cx='510.0' cy='240.0' r='4' fill='#d9822b'><title>Custom: 3632 ms</title></circle>
+<path d='M84.0 290.0 L297.0 290.2 L510.0 288.6' stroke='#4a9d6b' stroke-width='2.5' fill='none'/>
+<circle cx='84.0' cy='290.0' r='4' fill='#4a9d6b'><title>TIG: 603 ms</title></circle>
+<circle cx='297.0' cy='290.2' r='4' fill='#4a9d6b'><title>TIG: 591 ms</title></circle>
+<circle cx='510.0' cy='288.6' r='4' fill='#4a9d6b'><title>TIG: 689 ms</title></circle>
+</svg>
