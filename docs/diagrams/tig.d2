@@ -1,0 +1,33 @@
+# TIG Backend (profile tig).
+direction: right
+
+sim: Simulator
+
+mosq: "Mosquitto 2\nstations/+/telemetry"
+
+telegraf: Telegraf {
+  mqtt: mqtt_consumer
+  http: "http_listener_v2\n:8080/telemetry"
+  out: "influxdb_v2 output\nmeasurement reading,\ntag station_id"
+  mqtt -> out
+  http -> out
+}
+
+influx: InfluxDB 2.7 {
+  shape: cylinder
+}
+
+grafana: Grafana 12 {
+  rules: "Alarm rules\n(Threshold + Trend, generated\nfrom thresholds.yaml)"
+  dash: Water quality dashboard
+}
+
+bench: bench measure
+
+sim -> mosq: MQTT QoS 0 / 1
+sim -> telegraf.http: "HTTP keep-alive /\nnew connection"
+mosq -> telegraf.mqtt
+telegraf.out -> influx
+influx -> grafana.dash: Flux queries
+influx -> grafana.rules: Flux queries
+influx -> bench: poll every 100 ms

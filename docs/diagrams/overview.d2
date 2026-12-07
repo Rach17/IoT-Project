@@ -1,0 +1,37 @@
+# Overall chain: simulated Stations to a Backend, measured by the bench.
+direction: right
+
+sim: Simulator container {
+  station: "Stations st-01…st-50"
+  netem: "tc netem\n(NETWORK_PROFILE:\nideal / 4g / degraded)" {
+    shape: hexagon
+  }
+  station -> netem: Telemetry Messages
+}
+
+backend: "One Backend at a time\n(Compose profile)" {
+  tb: ThingsBoard
+  custom: Custom
+  tig: "TIG\n(Mosquitto, Telegraf,\nInfluxDB, Grafana)"
+}
+
+ui: Dashboards and Alarms
+
+bench: Bench {
+  measure: "bench measure\nlatency + loss"
+  pcap: "tcpdump sidecar\nbytes per message"
+  stats: "docker stats\nCPU / RAM"
+}
+
+sim.netem -> backend: "MQTT QoS 0 / 1\nHTTP keep-alive / new connection"
+backend -> ui
+backend -> bench.measure: "WebSocket (Custom, ThingsBoard)\nor InfluxDB poll (TIG)"
+sim -> bench.measure: sent.jsonl {
+  style.stroke-dash: 4
+}
+bench.pcap -> sim: sniffs the Station's network {
+  style.stroke-dash: 4
+}
+bench.stats -> backend: samples containers {
+  style.stroke-dash: 4
+}
