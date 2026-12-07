@@ -1,0 +1,46 @@
+# Alarm rules shared by all Backends (config/thresholds.yaml, ADR 0003 and 0006).
+direction: down
+
+reading: "New Reading\n(station_id, ts, temperature,\nph, turbidity)"
+
+threshold: "Threshold Alarm\n(one per Station and Parameter)" {
+  ok: "Compliant\nno active Alarm" {
+    shape: circle
+  }
+  warn: "Warning"
+  crit: "Critical"
+  ok -> warn: "value beyond the\nCompliant limit"
+  warn -> crit: "beyond the\nCritical limit"
+  crit -> warn: "back inside"
+  warn -> ok: "back to Compliant:\nAlarm clears"
+  crit -> ok: "back to Compliant:\nAlarm clears"
+  note: "The Severity moves up and down\nin the same Alarm.\nA value exactly on a threshold\ngets the milder Severity." {
+    shape: text
+  }
+}
+
+trend: "Trend Alarm\n(one per Station and Parameter)" {
+  win: "Keep the Readings of the\nlast 15 min (sliding window)"
+  span: "Do the Readings span\nat least 80 % of the window?" {
+    shape: diamond
+  }
+  fit: "Least-squares line of\nvalue against ts = slope"
+  scale: "Divide the slope by\nACCELERATION_FACTOR\n(physical rate per hour)"
+  cmp: "|rate| above the limit?\n2 °C/h, 0.5 pH/h, 20 NTU/h" {
+    shape: diamond
+  }
+  raise: "Raise Warning\n(rising or falling)"
+  skip: "No decision yet"
+  clear: "Clear the Alarm"
+
+  win -> span
+  span -> fit: yes
+  span -> skip: no
+  fit -> scale
+  scale -> cmp
+  cmp -> raise: yes
+  cmp -> clear: no
+}
+
+reading -> threshold.ok: "compare with > and <"
+reading -> trend.win

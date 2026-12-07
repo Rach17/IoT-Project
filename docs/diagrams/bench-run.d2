@@ -1,0 +1,51 @@
+# One `bench run`: what starts, what is measured, and which files result.
+direction: down
+
+cmd: "bench run\n--backend --variant --profile"
+
+setup: "1. Setup" {
+  up: "Bring the Backend up\n(provision ThingsBoard)"
+  stop: "Stop the other Backends"
+  stop -> up
+}
+
+during: "2. Run (300 messages, 5 msg/s)" {
+  sim: "Simulator container\nunder the Network Profile"
+  sub: "bench measure\nsubscribes to the Backend"
+  tcp: "tcpdump sidecar\nin the simulator's network"
+  stats: "docker stats\nBackend containers"
+}
+
+after: "3. After the run" {
+  held: "Read back what the\nBackend holds"
+  analyse: "Analyse"
+  held -> analyse
+}
+
+out: "4. Files in runs/<id>/" {
+  sent: "sent.jsonl\n(what was sent)"
+  recv: "received.jsonl\n(what arrived live)"
+  heldf: "held.jsonl\n(what is stored)"
+  lat: "latency.json\np50 p95 p99 max, loss"
+  res: "result.json\nlatency, loss, bytes per\nmessage, CPU, RAM" {
+    style.bold: true
+  }
+}
+
+cmd -> setup.stop
+setup.up -> during.sim
+during.sim -> during.sub: "WebSocket (Custom, ThingsBoard)\nInfluxDB poll (TIG)" {
+  style.stroke-dash: 4
+}
+during.sim -> out.sent
+during.sub -> out.recv
+during.tcp -> out.res: "bytes" {
+  style.stroke-dash: 4
+}
+during.stats -> out.res: "CPU, RAM" {
+  style.stroke-dash: 4
+}
+during.sub -> after.held
+after.held -> out.heldf
+after.analyse -> out.lat: "latency = arrival − ts\nloss = sent − held"
+out.lat -> out.res

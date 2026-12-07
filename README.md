@@ -10,7 +10,7 @@ Each Backend stores the Readings, displays them and raises **Alarms**. We send o
 
 This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
 
-> **Status:** the design is settled, and the Python workspace, the shared `contracts` package and the Docker Compose stack are in place. The stack starts each Backend's services and the simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile, which ThingsBoard (once provisioned), TIG and the Custom Backend store. ThingsBoard and TIG raise Alarms; the Custom Backend broadcasts what it stores over WebSocket but has no Alarms or dashboard yet, and the bench is still a stub. Each step has a GitHub issue.
+> **Status:** the design is settled and all three Backends work. The simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile. ThingsBoard (once provisioned), TIG and the Custom Backend each store them, raise Threshold and Trend Alarms, and show a dashboard. The Custom Backend also broadcasts what it stores over WebSocket. The bench measures latency, loss, bytes per message and Backend CPU and RAM, runs the whole experiment matrix and draws the charts. The architecture diagrams are rendered. The report and the slides are still to do. Each step has a GitHub issue.
 
 ## Read these first
 
@@ -29,6 +29,44 @@ Words to get right from day one:
 | Alarm | alert |
 | Station | device |
 | Parameter | metric |
+
+## Diagrams
+
+The sources are D2 files in [`docs/diagrams/`](docs/diagrams/). Run `docs/diagrams/render.sh` after you edit one (it needs [`d2`](https://d2lang.com)).
+
+### The whole chain
+
+Stations send Telemetry Messages through the emulated network to one Backend. The bench measures the run from outside.
+
+![Overall chain](docs/diagrams/overview.svg)
+
+### The three Backends
+
+| Custom | ThingsBoard | TIG |
+|---|---|---|
+| ![Custom Backend](docs/diagrams/custom.svg) | ![ThingsBoard](docs/diagrams/thingsboard.svg) | ![TIG](docs/diagrams/tig.svg) |
+
+### How the Python packages depend on each other
+
+Each package imports `contracts`. No package imports another one. The `bench` tool runs the simulator as a command and talks to a Backend over the network.
+
+![Package dependencies](docs/diagrams/dependencies.svg)
+
+### How the latency of a message is measured
+
+`tc netem` delays the uplink. The latency is the arrival time at the subscriber minus `ts`. The report gives p50, p95, p99 and max of 300 latencies.
+
+![Latency measurement](docs/diagrams/latency.svg)
+
+### What one `bench run` does
+
+![One bench run](docs/diagrams/bench-run.svg)
+
+### The Alarm rules
+
+All three Backends implement the same rules.
+
+![Alarm rules](docs/diagrams/alarms.svg)
 
 ## Prerequisites
 
@@ -59,7 +97,14 @@ There's no need to activate the virtualenv: `uv run <command>` always uses it.
 | Unit tests | `uv run pytest` |
 | One test | `uv run pytest tests/simulator/test_smoke.py::test_package_imports` |
 | Integration tests (need the Docker daemon; some need services up) | `uv run pytest -m integration` |
-| ThingsBoard ingestion test (ThingsBoard up) | `uv run --env-file .env pytest -m integration tests/thingsboard_backend` |
+| ThingsBoard ingestion and Alarm tests (ThingsBoard up) | `uv run --env-file .env pytest -m integration tests/thingsboard_backend` |
+| Custom Backend pipeline test (builds and starts it) | `uv run --env-file .env pytest -m integration tests/compose/test_custom_pipeline.py` |
+| TIG pipeline test (starts TIG) | `uv run --env-file .env pytest -m integration tests/compose/test_tig_pipeline.py` |
+| Regenerate Grafana's Alarm rules and dashboard | `uv run python -m tig_backend.grafana` |
+| Measure latency and loss of one run (Backend up) | `uv run --env-file .env bench measure --backend custom --run-id R -- uv run --env-file .env simulator --backend custom --protocol mqtt --run-id R` |
+| One experiment condition end to end | `uv run --env-file .env bench run --backend custom --variant qos1 --profile 4g` |
+| The whole experiment matrix (about 2 h), or the load test | `uv run --env-file .env bench matrix` / `uv run --env-file .env bench matrix --load` |
+| SVG charts from the finished runs | `uv run bench charts` |
 | Add a dependency to one package | `uv add --package simulator aiomqtt` |
 | Add a dev tool | `uv add --dev <tool>` |
 | Regenerate the Telemetry Message JSON Schema | `uv run python -m contracts.schema > contracts/telemetry-message.schema.json` |
@@ -85,13 +130,19 @@ There is one `docker-compose.yml`, with one profile per Backend. `.env` sets the
 
 `--wait` returns once every service is healthy. ThingsBoard creates its database on the first start, which takes about 3 minutes (about 1 minute afterwards). If that first start is interrupted or fails, delete its data and start again.
 
-**ThingsBoard needs provisioning** before a run: `thingsboard-provision` logs in as the tenant administrator and creates the devices `st-01` to `st-50` (the access token of each is its station id), with the `Station` device profile, in the `Water quality` Customer. It writes the starting thresholds from `config/thresholds.yaml`, and `ACCELERATION_FACTOR`, as server attributes of that Customer: change a threshold at runtime there. Running it again changes nothing, except that it writes the starting thresholds again over any runtime change.
+**ThingsBoard needs provisioning** before a run: `thingsboard-provision` logs in as the tenant administrator and creates the devices `st-01` to `st-50` (the access token of each is its station id), with the `Station` device profile, in the `Water quality` Customer. It writes the starting thresholds from `config/thresholds.yaml`, and `ACCELERATION_FACTOR`, as server attributes of that Customer, and installs the Alarm rule chain, the Trend Alarm calculated fields and the `Water quality` dashboard. Change a threshold at runtime in that dashboard's form. Running the command again is safe, but it writes the starting thresholds, the rule chain and the dashboard again over any runtime change.
+
+**The Custom Backend** starts its own PostgreSQL and takes the starting thresholds from `config/thresholds.yaml` only when its `thresholds` table is empty. After that, change them with `PUT /api/thresholds`. `docker compose --profile custom down -v` starts again from the file. Close its dashboard during measurement runs, because it polls the Backend every second.
+
+**TIG**: after you edit `backends/tig/telegraf.conf`, run `docker compose --profile tig restart telegraf`. `up` does not reload it.
 
 Everything listens on this machine only:
 
 | What | Address | Login |
 |---|---|---|
 | ThingsBoard web UI, REST and HTTP transport | http://localhost:8080 | `tenant@thingsboard.org` / `tenant`, or `sysadmin@thingsboard.org` / `sysadmin` |
+| Telegraf HTTP input (TIG) | http://localhost:8080/telemetry | none (shares the port, so never runs with ThingsBoard) |
+| Custom Backend: dashboard, REST API and WebSocket | http://localhost:8000 | none |
 | MQTT: Mosquitto (Custom, TIG) or ThingsBoard | `localhost:1883` | none for Mosquitto |
 | Custom Backend PostgreSQL | `localhost:5432` | see `.env` |
 | Grafana | http://localhost:3000 | see `.env` |
@@ -118,15 +169,18 @@ The Python code is a **uv workspace**. Each component is its own package, and th
 docker-compose.yml    every Backend's services, one profile per Backend (.env: default profile, local credentials)
 contracts/            shared contract: Telemetry Message model and JSON Schema, thresholds rules, topics/paths, sent-log record
 simulator/            Stations: Sensors, scenario engine, encoders, MQTT/HTTP transports, CLI, container with netem
-backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, dashboard
-backends/thingsboard/ ThingsBoard Backend (Python package `thingsboard_backend`): provisioning script; rule chains and dashboards (planned)
+backends/custom/      Custom Backend (Python package `custom_backend`): FastAPI, PostgreSQL, WebSocket, Alarm engine, static web dashboard
+backends/thingsboard/ ThingsBoard Backend (Python package `thingsboard_backend`): provisioning script, `Station` rule chain, dashboard
 backends/tig/         Telegraf config, Grafana provisioning (dashboard, Alarm rules) and `tig_backend`, which generates it from config/thresholds.yaml
-bench/                latency client, pcap analysis, docker-stats sampler, charts
+bench/                latency client, pcap analysis, docker-stats sampler, experiment matrix, charts
 tests/                all tests, one folder per package (tests/contracts/, ...) and tests/compose/
 config/               thresholds.yaml (starting thresholds), severity-cases.yaml (expected results), mosquitto.conf
-scenarios/            YAML Scenarios: nominal, turbidity spike, thermal drift + acidification (planned)
+scenarios/            YAML Scenarios: nominal, turbidity spike, thermal drift + acidification
 docs/adr/             Architecture Decision Records
-docs/diagrams/        D2 sources rendered to SVG (planned)
+docs/diagrams/        D2 sources rendered to SVG (`render.sh`)
+docs/screenshots/     dashboard screenshots of each Backend
+results/              summary of the measurement results
+runs/                 output of the runs (not in git)
 report/               Typst report (planned)
 slides/               reveal.js talk (planned)
 ```
