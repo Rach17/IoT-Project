@@ -59,7 +59,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"@INFLUXDB_BUCKET@\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"reading\" and r._field == \"temperature\")\n  |> filter(fn: (r) => contains(value: r.station_id, set: ${station:json}))\n  |> group(columns: [\"station_id\"])\n  |> aggregateWindow(every: v.windowInterval, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"station_id\"])"
+          "query": "from(bucket: \"@INFLUXDB_BUCKET@\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"reading\" and r._field == \"temperature\")\n  |> filter(fn: (r) => contains(value: r.station_id, set: ${station:json}))\n  |> group(columns: [\"station_id\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"station_id\"])"
         }
       ],
       "fieldConfig": {
@@ -195,7 +195,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"@INFLUXDB_BUCKET@\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"reading\" and r._field == \"ph\")\n  |> filter(fn: (r) => contains(value: r.station_id, set: ${station:json}))\n  |> group(columns: [\"station_id\"])\n  |> aggregateWindow(every: v.windowInterval, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"station_id\"])"
+          "query": "from(bucket: \"@INFLUXDB_BUCKET@\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"reading\" and r._field == \"ph\")\n  |> filter(fn: (r) => contains(value: r.station_id, set: ${station:json}))\n  |> group(columns: [\"station_id\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"station_id\"])"
         }
       ],
       "fieldConfig": {
@@ -331,7 +331,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"@INFLUXDB_BUCKET@\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"reading\" and r._field == \"turbidity\")\n  |> filter(fn: (r) => contains(value: r.station_id, set: ${station:json}))\n  |> group(columns: [\"station_id\"])\n  |> aggregateWindow(every: v.windowInterval, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"station_id\"])"
+          "query": "from(bucket: \"@INFLUXDB_BUCKET@\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"reading\" and r._field == \"turbidity\")\n  |> filter(fn: (r) => contains(value: r.station_id, set: ${station:json}))\n  |> group(columns: [\"station_id\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"station_id\"])"
         }
       ],
       "fieldConfig": {

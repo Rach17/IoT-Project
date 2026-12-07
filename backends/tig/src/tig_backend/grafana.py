@@ -250,7 +250,7 @@ def dashboard(thresholds: Thresholds) -> dict:
   |> filter(fn: (r) => r._measurement == "reading" and r._field == "{parameter}")
   |> filter(fn: (r) => {_stations_filter()})
   |> group(columns: ["station_id"])
-  |> aggregateWindow(every: v.windowInterval, fn: last, createEmpty: false)
+  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)
   |> keep(columns: ["_time", "_value", "station_id"])""",
                     }
                 ],
