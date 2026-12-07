@@ -76,7 +76,24 @@ async def backend_containers(backend: str) -> list[str]:
     return ids
 
 
-def simulator_command(condition: Condition, name: str) -> list[str]:
+# docker-compose.yml mounts ./runs on /app/runs, and /app is the simulator container's working
+# directory: the container can write only under ./runs.
+RUNS_MOUNT = Path("runs")
+
+
+def container_runs_dir(runs_dir: Path) -> str:
+    """`runs_dir` as the simulator's container sees it; ValueError if the container cannot reach
+    it. Like the rest of the bench, this expects to run from the repository root."""
+    try:
+        inside = runs_dir.resolve().relative_to(RUNS_MOUNT.resolve())
+    except ValueError:
+        raise ValueError(
+            f"--runs-dir {runs_dir}: the simulator's container writes only under ./{RUNS_MOUNT}"
+        ) from None
+    return (RUNS_MOUNT / inside).as_posix()
+
+
+def simulator_command(condition: Condition, name: str, runs_dir: Path = RUNS_MOUNT) -> list[str]:
     return [
         *("docker", "compose", "run", "--rm", "--name", name),
         *("-e", f"NETWORK_PROFILE={condition.profile}"),
@@ -89,6 +106,7 @@ def simulator_command(condition: Condition, name: str) -> list[str]:
         *("--count", str(COUNT)),
         *("--rate", str(RATE)),
         *("--run-id", condition.run_id),
+        *("--runs-dir", container_runs_dir(runs_dir)),
     ]
 
 
@@ -141,7 +159,7 @@ async def run_condition(condition: Condition, runs_dir: Path = Path("runs")) -> 
                 *("measure", "--backend", condition.backend, "--run-id", condition.run_id),
                 *("--stations", str(condition.stations), "--runs-dir", str(runs_dir)),
                 "--",
-                *simulator_command(condition, simulator),
+                *simulator_command(condition, simulator, runs_dir),
             ]
         )
         args.command = args.command[1:]

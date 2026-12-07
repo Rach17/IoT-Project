@@ -1,5 +1,6 @@
 import struct
 import xml.dom.minidom
+from pathlib import Path
 
 import pytest
 
@@ -140,6 +141,22 @@ def test_the_simulator_runs_in_its_container_under_the_profile():
     assert command[command.index("--host") + 1] == "mosquitto"
     assert command[command.index("--run-id") + 1] == condition.run_id
     assert command[command.index("--count") + 1] == "300"
+
+
+def test_the_simulator_writes_its_sent_log_into_the_runs_dir_through_the_container_mount():
+    condition = Condition("custom", "mqtt", "qos1", "4g", 1, 1)
+
+    command = simulator_command(condition, "sim-x", Path("runs/freeze"))
+
+    # ./runs is mounted on /app/runs, the container's working directory being /app.
+    assert command[command.index("--runs-dir") + 1] == "runs/freeze"
+
+
+def test_a_runs_dir_the_simulator_container_cannot_reach_is_refused(tmp_path):
+    condition = Condition("custom", "mqtt", "qos1", "4g", 1, 1)
+
+    with pytest.raises(ValueError, match="runs"):
+        simulator_command(condition, "sim-x", tmp_path)
 
 
 def result(backend: str, variant: str, profile: str, rep: int, p95: float, stations: int = 1):

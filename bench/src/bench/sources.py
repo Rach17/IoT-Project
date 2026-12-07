@@ -7,10 +7,12 @@ polling interval and includes the query's own duration.
 """
 
 import asyncio
+import contextlib
 import csv
 import io
 import json
 import time
+from collections.abc import AsyncIterator
 from datetime import datetime
 from typing import Protocol
 
@@ -62,8 +64,24 @@ class CustomSource:
         return keys
 
 
+def thingsboard_subscription(token: str, device_ids: list[str]) -> dict:
+    """The WebSocket command that subscribes to the latest `seq` of these devices. ThingsBoard 4.x
+    takes a typed `cmds` list, and closes the socket on the older `entityDataCmds` field."""
+    seq = {"type": "TIME_SERIES", "key": "seq"}
+    query = {
+        "entityFilter": {"type": "entityList", "entityType": "DEVICE", "entityList": device_ids},
+        "pageLink": {"pageSize": 1000, "page": 0},
+        "entityFields": [{"type": "ENTITY_FIELD", "key": "name"}],
+        "latestValues": [seq],
+    }
+    return {
+        "authCmd": {"cmdId": 0, "token": token},
+        "cmds": [{"type": "ENTITY_DATA", "cmdId": 1, "query": query, "latestCmd": {"keys": [seq]}}],
+    }
+
+
 def thingsboard_updates(message: dict, names: dict[str, str]) -> list[Key]:
-    """(station, seq, ts) of each Telemetry Message in one frame of an `entityDataCmds`
+    """(station, seq, ts) of each Telemetry Message in one WebSocket message of the `ENTITY_DATA`
     subscription.
 
     `names` maps a device's id to its name, which is its Station id. The latest value of `seq` is
@@ -79,15 +97,33 @@ def thingsboard_updates(message: dict, names: dict[str, str]) -> list[Key]:
 
 
 class ThingsBoardSource:
-    def __init__(self, host: str, port: int, stations: int, user: str, password: str) -> None:
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        stations: int,
+        user: str,
+        password: str,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
         self.base = f"{host}:{port}"
         self.stations, self.user, self.password = stations, user, password
         self.names: dict[str, str] = {}  # device id -> name
         self._token = ""
+        self._transport = transport
 
-    async def _login(self) -> httpx.AsyncClient:
+    @contextlib.asynccontextmanager
+    async def _login(self) -> AsyncIterator[httpx.AsyncClient]:
         """A client logged in as the tenant administrator; it also finds the Stations' devices."""
-        client = httpx.AsyncClient(base_url=f"http://{self.base}", timeout=30)
+        # Entered before its first request: httpx refuses to enter a client that has sent one.
+        async with httpx.AsyncClient(
+            base_url=f"http://{self.base}", timeout=30, transport=self._transport
+        ) as client:
+            await self._authenticate(client)
+            yield client
+
+    async def _authenticate(self, client: httpx.AsyncClient) -> None:
         if not self._token:
             login = await client.post(
                 "/api/auth/login", json={"username": self.user, "password": self.password}
@@ -106,30 +142,11 @@ class ThingsBoardSource:
             }
             if len(self.names) != len(wanted):
                 raise RuntimeError("ThingsBoard lacks some Stations: run thingsboard-provision")
-        return client
 
     async def listen(self, arrivals: list[Arrival], ready: asyncio.Event) -> None:
-        async with await self._login():
-            pass
-        command = {
-            "authCmd": {"cmdId": 0, "token": self._token},
-            "entityDataCmds": [
-                {
-                    "cmdId": 1,
-                    "query": {
-                        "entityFilter": {
-                            "type": "entityList",
-                            "entityType": "DEVICE",
-                            "entityList": list(self.names),
-                        },
-                        "pageLink": {"pageSize": 1000, "page": 0},
-                        "entityFields": [{"type": "ENTITY_FIELD", "key": "name"}],
-                        "latestValues": [{"type": "TIME_SERIES", "key": "seq"}],
-                    },
-                    "latestCmd": {"keys": [{"type": "TIME_SERIES", "key": "seq"}]},
-                }
-            ],
-        }
+        async with self._login():
+            pass  # only for the token and the Stations' device ids, which the socket needs
+        command = thingsboard_subscription(self._token, list(self.names))
         async with websockets.connect(f"ws://{self.base}/api/ws") as socket:
             await socket.send(json.dumps(command))
             # The first frame is the snapshot of the latest values, before any update.
@@ -142,7 +159,7 @@ class ThingsBoardSource:
 
     async def held(self, start_ms: int) -> set[Key]:
         keys: set[Key] = set()
-        async with await self._login() as client:
+        async with self._login() as client:
             for device, station in self.names.items():
                 response = await client.get(
                     f"/api/plugins/telemetry/DEVICE/{device}/values/timeseries",

@@ -13,9 +13,10 @@ EpochMillis = Annotated[
 ]
 
 
-def station_ids(stations: int) -> list[str]:
-    """The ids of a run's Stations: st-01, st-02, ... ThingsBoard provisions the same ones."""
-    return [f"st-{number:02d}" for number in range(1, stations + 1)]
+def station_ids(stations: int, *, first: int = 1) -> list[str]:
+    """The ids of a run's Stations: st-01, st-02, ... from st-<first>. ThingsBoard provisions the
+    same ones."""
+    return [f"st-{number:02d}" for number in range(first, first + stations)]
 
 
 class TelemetryMessage(BaseModel):
