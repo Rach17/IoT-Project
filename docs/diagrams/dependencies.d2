@@ -1,0 +1,40 @@
+# Python packages: every member imports `contracts`, and no member imports another.
+direction: down
+
+files: "Shared data files" {
+  thresholds: "config/thresholds.yaml\n(starting thresholds)"
+  cases: "config/severity-cases.yaml\n(test cases)"
+  scenarios: "scenarios/*.yaml"
+}
+
+contracts: "contracts\nTelemetry Message, thresholds and\nSeverity, trend_rate_per_hour,\nroutes, sent-log record" {
+  style.bold: true
+}
+
+sim: "simulator\nSensors, Scenario, Station,\nencoders, transports, CLI"
+custom: "custom_backend\nFastAPI, AlarmEngine, Store,\nWebSocket, dashboard"
+tb: "thingsboard_backend\nprovisioning, trend fields"
+tig: "tig_backend\nGrafana generator"
+bench: "bench\nmeasure, run, matrix, charts"
+
+sim -> contracts: imports
+custom -> contracts: imports
+tb -> contracts: imports
+tig -> contracts: imports
+bench -> contracts: imports
+
+files.thresholds -> contracts: "load_thresholds"
+files.cases -> contracts: "tests only" {
+  style.stroke-dash: 4
+}
+files.scenarios -> sim: "load_scenario"
+
+bench -> sim: "runs as a command\n(docker compose run)" {
+  style.stroke-dash: 4
+}
+bench -> custom: "WebSocket, read API" {
+  style.stroke-dash: 4
+}
+sim -> custom: "MQTT / HTTP" {
+  style.stroke-dash: 4
+}

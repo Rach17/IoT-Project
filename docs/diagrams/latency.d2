@@ -1,0 +1,33 @@
+# How one Telemetry Message gets its latency (ADR 0002, ADR 0004).
+direction: down
+
+st: "Station\nmakes the Reading\nts = wall-clock time (ms)"
+
+net: "Simulator container" {
+  netem: "tc netem on the uplink\ndelay 50 ms ± 10 ms (jitter)\nloss 0.5 % (4g)" {
+    shape: hexagon
+  }
+}
+
+be: "Backend\nstores the Reading"
+
+out: "Live output\nWebSocket (Custom, ThingsBoard)\nInfluxDB poll every 100 ms (TIG)"
+
+bench: "bench measure\narrival time − ts = latency"
+
+pct: "300 latencies sorted\np50 = median\np95: 5 % are slower\np99: 1 % are slower\nmax = slowest" {
+  shape: page
+}
+
+st -> net.netem: "Telemetry Message\nMQTT or HTTP"
+net.netem -> be: "delayed, some lost"
+be -> out
+out -> bench
+bench -> pct
+
+reply: "Replies are not delayed:\nthe ping round trip\nequals the one-way delay" {
+  shape: text
+}
+net.netem -> reply {
+  style.stroke-dash: 4
+}
