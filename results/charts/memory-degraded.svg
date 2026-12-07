@@ -1,0 +1,62 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 380' width='760' height='380' role='img' aria-label='Backend RAM, degraded network' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#222222'>
+<rect width='760' height='380' fill='white'/>
+<text x='64' y='24' font-size='15' font-weight='bold'>Backend RAM, degraded network</text>
+<rect x='64' y='33' width='12' height='12' fill='#1f6fb4'/>
+<text x='81' y='43'>ThingsBoard</text>
+<rect x='180' y='33' width='12' height='12' fill='#d9822b'/>
+<text x='197' y='43'>Custom</text>
+<rect x='261' y='33' width='12' height='12' fill='#4a9d6b'/>
+<text x='278' y='43'>TIG</text>
+<line x1='64' x2='740' y1='310.0' y2='310.0' stroke='#dddddd'/>
+<text x='58' y='314.0' text-anchor='end'>0</text>
+<line x1='64' x2='740' y1='245.5' y2='245.5' stroke='#dddddd'/>
+<text x='58' y='249.5' text-anchor='end'>500</text>
+<line x1='64' x2='740' y1='181.0' y2='181.0' stroke='#dddddd'/>
+<text x='58' y='185.0' text-anchor='end'>1000</text>
+<line x1='64' x2='740' y1='116.5' y2='116.5' stroke='#dddddd'/>
+<text x='58' y='120.5' text-anchor='end'>1500</text>
+<line x1='64' x2='740' y1='52.0' y2='52.0' stroke='#dddddd'/>
+<text x='58' y='56.0' text-anchor='end'>2000</text>
+<text x='14' y='181' text-anchor='middle' transform='rotate(-90 14 181)'>MiB</text>
+<rect x='84.5' y='103.7' width='40.0' height='206.3' fill='#1f6fb4'><title>ThingsBoard, MQTT QoS 1: 1599 MiB (min 1597, max 1603)</title></rect>
+<path d='M104.5 104.0V103.2M100.5 104.0h8M100.5 103.2h8' stroke='#222222' fill='none'/>
+<text x='104.5' y='99.2' text-anchor='middle' font-size='10'>1599</text>
+<rect x='128.5' y='299.3' width='40.0' height='10.7' fill='#d9822b'><title>Custom, MQTT QoS 1: 82.6 MiB (min 82.6, max 82.7)</title></rect>
+<path d='M148.5 299.3V299.3M144.5 299.3h8M144.5 299.3h8' stroke='#222222' fill='none'/>
+<text x='148.5' y='295.3' text-anchor='middle' font-size='10'>82.6</text>
+<rect x='172.5' y='241.3' width='40.0' height='68.7' fill='#4a9d6b'><title>TIG, MQTT QoS 1: 533 MiB (min 533, max 533)</title></rect>
+<path d='M192.5 241.3V241.3M188.5 241.3h8M188.5 241.3h8' stroke='#222222' fill='none'/>
+<text x='192.5' y='237.3' text-anchor='middle' font-size='10'>533</text>
+<text x='148.5' y='330' text-anchor='middle'>MQTT QoS 1</text>
+<rect x='253.5' y='102.9' width='40.0' height='207.1' fill='#1f6fb4'><title>ThingsBoard, MQTT QoS 0: 1605 MiB (min 1605, max 1606)</title></rect>
+<path d='M273.5 103.0V102.8M269.5 103.0h8M269.5 102.8h8' stroke='#222222' fill='none'/>
+<text x='273.5' y='98.8' text-anchor='middle' font-size='10'>1605</text>
+<rect x='297.5' y='299.3' width='40.0' height='10.7' fill='#d9822b'><title>Custom, MQTT QoS 0: 82.8 MiB (min 82.7, max 82.9)</title></rect>
+<path d='M317.5 299.3V299.3M313.5 299.3h8M313.5 299.3h8' stroke='#222222' fill='none'/>
+<text x='317.5' y='295.3' text-anchor='middle' font-size='10'>82.8</text>
+<rect x='341.5' y='241.3' width='40.0' height='68.7' fill='#4a9d6b'><title>TIG, MQTT QoS 0: 533 MiB (min 533, max 533)</title></rect>
+<path d='M361.5 241.3V241.2M357.5 241.3h8M357.5 241.2h8' stroke='#222222' fill='none'/>
+<text x='361.5' y='237.2' text-anchor='middle' font-size='10'>533</text>
+<text x='317.5' y='330' text-anchor='middle'>MQTT QoS 0</text>
+<rect x='422.5' y='102.4' width='40.0' height='207.6' fill='#1f6fb4'><title>ThingsBoard, HTTP keep-alive: 1609 MiB (min 1608, max 1611)</title></rect>
+<path d='M442.5 102.6V102.2M438.5 102.6h8M438.5 102.2h8' stroke='#222222' fill='none'/>
+<text x='442.5' y='98.2' text-anchor='middle' font-size='10'>1609</text>
+<rect x='466.5' y='299.3' width='40.0' height='10.7' fill='#d9822b'><title>Custom, HTTP keep-alive: 82.9 MiB (min 82.8, max 83)</title></rect>
+<path d='M486.5 299.3V299.3M482.5 299.3h8M482.5 299.3h8' stroke='#222222' fill='none'/>
+<text x='486.5' y='295.3' text-anchor='middle' font-size='10'>82.9</text>
+<rect x='510.5' y='241.1' width='40.0' height='68.9' fill='#4a9d6b'><title>TIG, HTTP keep-alive: 534 MiB (min 534, max 534)</title></rect>
+<path d='M530.5 241.2V241.1M526.5 241.2h8M526.5 241.1h8' stroke='#222222' fill='none'/>
+<text x='530.5' y='237.1' text-anchor='middle' font-size='10'>534</text>
+<text x='486.5' y='330' text-anchor='middle'>HTTP keep-alive</text>
+<rect x='591.5' y='102.4' width='40.0' height='207.6' fill='#1f6fb4'><title>ThingsBoard, HTTP new connection: 1609 MiB (min 1608, max 1610)</title></rect>
+<path d='M611.5 102.6V102.3M607.5 102.6h8M607.5 102.3h8' stroke='#222222' fill='none'/>
+<text x='611.5' y='98.3' text-anchor='middle' font-size='10'>1609</text>
+<rect x='635.5' y='299.2' width='40.0' height='10.8' fill='#d9822b'><title>Custom, HTTP new connection: 83.3 MiB (min 83.1, max 83.5)</title></rect>
+<path d='M655.5 299.3V299.2M651.5 299.3h8M651.5 299.2h8' stroke='#222222' fill='none'/>
+<text x='655.5' y='295.2' text-anchor='middle' font-size='10'>83.3</text>
+<rect x='679.5' y='241.2' width='40.0' height='68.8' fill='#4a9d6b'><title>TIG, HTTP new connection: 534 MiB (min 533, max 534)</title></rect>
+<path d='M699.5 241.2V241.1M695.5 241.2h8M695.5 241.1h8' stroke='#222222' fill='none'/>
+<text x='699.5' y='237.1' text-anchor='middle' font-size='10'>534</text>
+<text x='655.5' y='330' text-anchor='middle'>HTTP new connection</text>
+<text x='64' y='368' font-size='10' fill='#666666'>mean of the repetitions, whiskers from smallest to largest</text>
+</svg>

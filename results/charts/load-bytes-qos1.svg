@@ -1,0 +1,37 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 360' width='560' height='360' role='img' aria-label='Bytes on the wire per message, MQTT QoS 1, by number of Stations' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#222222'>
+<rect width='560' height='360' fill='white'/>
+<text x='64' y='24' font-size='15' font-weight='bold'>Bytes on the wire per message, MQTT QoS 1, by number of Stations</text>
+<rect x='64' y='33' width='12' height='12' fill='#1f6fb4'/>
+<text x='81' y='43'>ThingsBoard</text>
+<rect x='180' y='33' width='12' height='12' fill='#d9822b'/>
+<text x='197' y='43'>Custom</text>
+<rect x='261' y='33' width='12' height='12' fill='#4a9d6b'/>
+<text x='278' y='43'>TIG</text>
+<line x1='64' x2='530' y1='300.0' y2='300.0' stroke='#dddddd'/>
+<text x='58' y='304.0' text-anchor='end'>0</text>
+<line x1='64' x2='530' y1='238.0' y2='238.0' stroke='#dddddd'/>
+<text x='58' y='242.0' text-anchor='end'>100</text>
+<line x1='64' x2='530' y1='176.0' y2='176.0' stroke='#dddddd'/>
+<text x='58' y='180.0' text-anchor='end'>200</text>
+<line x1='64' x2='530' y1='114.0' y2='114.0' stroke='#dddddd'/>
+<text x='58' y='118.0' text-anchor='end'>300</text>
+<line x1='64' x2='530' y1='52.0' y2='52.0' stroke='#dddddd'/>
+<text x='58' y='56.0' text-anchor='end'>400</text>
+<text x='14' y='176' text-anchor='middle' transform='rotate(-90 14 176)'>bytes</text>
+<text x='84.0' y='320' text-anchor='middle'>1</text>
+<text x='297.0' y='320' text-anchor='middle'>10</text>
+<text x='510.0' y='320' text-anchor='middle'>50</text>
+<text x='297' y='340' text-anchor='middle'>Stations</text>
+<path d='M84.0 101.6 L297.0 101.2 L510.0 101.3' stroke='#1f6fb4' stroke-width='2.5' fill='none'/>
+<circle cx='84.0' cy='101.6' r='4' fill='#1f6fb4'><title>ThingsBoard: 320 bytes</title></circle>
+<circle cx='297.0' cy='101.2' r='4' fill='#1f6fb4'><title>ThingsBoard: 321 bytes</title></circle>
+<circle cx='510.0' cy='101.3' r='4' fill='#1f6fb4'><title>ThingsBoard: 321 bytes</title></circle>
+<path d='M84.0 94.9 L297.0 94.7 L510.0 94.5' stroke='#d9822b' stroke-width='2.5' fill='none'/>
+<circle cx='84.0' cy='94.9' r='4' fill='#d9822b'><title>Custom: 331 bytes</title></circle>
+<circle cx='297.0' cy='94.7' r='4' fill='#d9822b'><title>Custom: 331 bytes</title></circle>
+<circle cx='510.0' cy='94.5' r='4' fill='#d9822b'><title>Custom: 331 bytes</title></circle>
+<path d='M84.0 94.9 L297.0 94.7 L510.0 94.7' stroke='#4a9d6b' stroke-width='2.5' fill='none'/>
+<circle cx='84.0' cy='94.9' r='4' fill='#4a9d6b'><title>TIG: 331 bytes</title></circle>
+<circle cx='297.0' cy='94.7' r='4' fill='#4a9d6b'><title>TIG: 331 bytes</title></circle>
+<circle cx='510.0' cy='94.7' r='4' fill='#4a9d6b'><title>TIG: 331 bytes</title></circle>
+</svg>
