@@ -78,6 +78,12 @@ def _parser() -> argparse.ArgumentParser:
         help="Telemetry Messages per second and Station",
     )
     parser.add_argument("--stations", type=_positive_int, default=RunConfig.stations)
+    parser.add_argument(
+        "--first-station",
+        type=_positive_int,
+        default=RunConfig.first_station,
+        help="number of the first Station: 3 gives st-03, st-04, ...",
+    )
     parser.add_argument("--count", type=_positive_int, default=RunConfig.count, help="per Station")
     parser.add_argument("--scenario", default="nominal", help="name in scenarios/, or a file")
     parser.add_argument("--seed", type=int, default=RunConfig.seed)
@@ -147,6 +153,7 @@ def parse_args(argv: list[str] | None = None) -> Command:
         port=port,
         rate=args.rate,
         stations=args.stations,
+        first_station=args.first_station,
         count=args.count,
         seed=args.seed,
         acceleration_factor=acceleration_factor,

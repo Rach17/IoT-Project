@@ -37,6 +37,7 @@ class RunConfig:
     port: int
     rate: float = 5.0  # Telemetry Messages per second and Station
     stations: int = 1
+    first_station: int = 1  # the number of the first Station's id, st-01 by default
     count: int = 300  # Telemetry Messages per Station
     seed: int = 0
     acceleration_factor: float = 1.0
@@ -170,7 +171,7 @@ async def run(config: RunConfig, scenario: Scenario, log_path: Path) -> Summary:
     """
     if log_path.exists():
         raise FileExistsError(f"{log_path} already exists")
-    stations = station_ids(config.stations)
+    stations = station_ids(config.stations, first=config.first_station)
     async with AsyncExitStack() as stack:
         # MQTT connects here, before the schedule starts. HTTP connects with its first request.
         transports = [

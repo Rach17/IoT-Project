@@ -117,6 +117,23 @@ def test_a_run_writes_runs_id_sent_jsonl(tmp_path, fake_http, capsys):
     assert "2 attempted, 0 failed" in capsys.readouterr().out
 
 
+def test_first_station_names_the_run_s_first_station(tmp_path, fake_http):
+    # So that runs with different Scenarios can play side by side, one Station each.
+    async def exercise():
+        async with fake_http() as endpoint:
+            argv = ["--backend", "custom", "--protocol", "http", "--host", "127.0.0.1"]
+            argv += ["--port", str(endpoint.port), "--count", "1", "--rate", "50", "--linger", "0"]
+            argv += ["--stations", "2", "--first-station", "3"]
+            argv += ["--run-id", "demo", "--runs-dir", str(tmp_path)]
+            return await asyncio.to_thread(main, argv)
+
+    assert asyncio.run(exercise()) == 0
+
+    lines = (tmp_path / "demo" / "sent.jsonl").read_text().splitlines()
+    stations = {SentRecord.model_validate_json(line).station_id for line in lines}
+    assert stations == {"st-03", "st-04"}
+
+
 def test_failures_and_an_unreachable_backend_give_a_non_zero_exit(tmp_path):
     argv = ["--backend", "custom", "--port", "1", "--count", "1", "--linger", "0"]
     argv += ["--runs-dir", str(tmp_path)]

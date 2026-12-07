@@ -217,6 +217,7 @@ def _experiment(args: argparse.Namespace) -> int:
             todo = conditions(
                 tuple(args.backend or PORTS), tuple(args.profile or PROFILES), args.reps, args.load
             )
+        experiment.container_runs_dir(args.runs_dir)  # before any Backend is switched
         failures = asyncio.run(
             experiment.run_matrix(todo, args.runs_dir, switch=not args.keep_backend)
         )
