@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390" role="img"><defs><marker id="matrix-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<text x="170.0" y="103.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="end">MQTT QoS 0</text>
+<text x="170.0" y="173.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="end">MQTT QoS 1</text>
+<text x="170.0" y="243.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="end">HTTP keep-alive</text>
+<text x="170.0" y="313.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="end">HTTP new conn.</text>
+<text x="340.0" y="40.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#16182B" text-anchor="middle">Custom</text>
+<rect x="210" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="234.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="250.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="266.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="302" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="326.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="342.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="358.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="394" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="418.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="434.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="450.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="210" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="234.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="250.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="266.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="302" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="326.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="342.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="358.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="394" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="418.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="434.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="450.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="210" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="234.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="250.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="266.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="302" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="326.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="342.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="358.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="394" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="418.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="434.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="450.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="210" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="234.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="250.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="266.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<rect x="302" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="326.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="342.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="358.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<rect x="394" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="418.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="434.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="450.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<text x="250.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">ideal</text>
+<text x="342.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">4G</text>
+<text x="434.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">degraded</text>
+<text x="675.0" y="40.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#16182B" text-anchor="middle">ThingsBoard</text>
+<rect x="545" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="569.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="585.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="601.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="637" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="661.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="677.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="693.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="729" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="753.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="769.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="785.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="545" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="569.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="585.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="601.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="637" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="661.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="677.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="693.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="729" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="753.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="769.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="785.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="545" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="569.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="585.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="601.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="637" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="661.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="677.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="693.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="729" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="753.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="769.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="785.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="545" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="569.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="585.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="601.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<rect x="637" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="661.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="677.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="693.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<rect x="729" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="753.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="769.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="785.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<text x="585.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">ideal</text>
+<text x="677.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">4G</text>
+<text x="769.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">degraded</text>
+<text x="1010.0" y="40.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#16182B" text-anchor="middle">TIG</text>
+<rect x="880" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="904.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="920.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="936.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="972" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="996.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="1012.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="1028.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="1064" y="70" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="1088.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="1104.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<circle cx="1120.0" cy="97.0" r="5.0" fill="#1734CE"/>
+<rect x="880" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="904.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="920.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="936.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="972" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="996.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="1012.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="1028.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="1064" y="140" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="1088.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="1104.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<circle cx="1120.0" cy="167.0" r="5.0" fill="#1734CE"/>
+<rect x="880" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="904.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="920.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="936.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="972" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="996.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="1012.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="1028.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="1064" y="210" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="1088.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="1104.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<circle cx="1120.0" cy="237.0" r="5.0" fill="#1734CE"/>
+<rect x="880" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="904.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="920.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="936.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<rect x="972" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="996.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="1012.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="1028.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<rect x="1064" y="280" width="80" height="54" rx="10" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.2" class="cell"/>
+<circle cx="1088.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="1104.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<circle cx="1120.0" cy="307.0" r="5.0" fill="#1734CE"/>
+<text x="920.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">ideal</text>
+<text x="1012.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">4G</text>
+<text x="1104.0" y="372.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">degraded</text>
+</svg>

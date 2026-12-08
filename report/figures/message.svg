@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img"><defs><marker id="message-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<rect x="10.0" y="10.0" width="740.0" height="280.0" rx="22" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="40" y="50" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">{</text>
+<text x="40" y="81" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">  "station_id": "st-01",</text>
+<text x="720.0" y="81.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">who</text>
+<text x="40" y="112" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">  "seq": 1234,</text>
+<text x="720.0" y="112.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">order + loss</text>
+<text x="40" y="143" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">  "ts": 1765190400000,</text>
+<text x="720.0" y="143.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">epoch ms, real time</text>
+<text x="40" y="174" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">  "temperature": 21.4375,</text>
+<text x="720.0" y="174.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">°C</text>
+<text x="40" y="205" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">  "ph": 7.42,</text>
+<text x="720.0" y="205.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">pH</text>
+<text x="40" y="236" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">  "turbidity": 2.1</text>
+<text x="720.0" y="236.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">NTU</text>
+<text x="40" y="267" font-family="'JetBrains Mono', Menlo, monospace" font-size="19" fill="#16182B" xml:space="preserve">}</text>
+</svg>

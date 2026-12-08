@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 380" width="1100" height="380" role="img"><defs><marker id="chart-resources-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<text x="20.0" y="30.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">RAM (MiB)</text>
+<text x="620.0" y="30.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">CPU (% of one core)</text>
+<text x="20.0" y="102.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="start">Custom</text>
+<rect x="180" y="78" width="16.0" height="38" rx="19" fill="#1734CE" class="bar"/>
+<text x="208.0" y="103.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">76</text>
+<rect x="700" y="78" width="37.1" height="38" rx="19" fill="#8E9CE8" class="bar"/>
+<text x="749.1" y="103.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">4.5 %</text>
+<text x="620.0" y="102.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="1" font-weight="400" fill="#16182B" text-anchor="start"></text>
+<text x="20.0" y="202.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="start">ThingsBoard</text>
+<rect x="180" y="178" width="318.6" height="38" rx="19" fill="#1734CE" class="bar"/>
+<text x="510.6" y="203.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">1509</text>
+<rect x="700" y="178" width="291.2" height="38" rx="19" fill="#8E9CE8" class="bar"/>
+<text x="1003.2" y="203.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">35.3 %</text>
+<text x="620.0" y="202.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="1" font-weight="400" fill="#16182B" text-anchor="start"></text>
+<text x="20.0" y="302.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="start">TIG</text>
+<rect x="180" y="278" width="110.8" height="38" rx="19" fill="#1734CE" class="bar"/>
+<text x="302.8" y="303.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">525</text>
+<rect x="700" y="278" width="158.4" height="38" rx="19" fill="#8E9CE8" class="bar"/>
+<text x="870.4" y="303.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16182B" text-anchor="start">19.2 %</text>
+<text x="620.0" y="302.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="1" font-weight="400" fill="#16182B" text-anchor="start"></text>
+<text x="1080.0" y="368.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="end">MQTT QoS 1, ideal, 1 Station, mean of 3 runs</text>
+</svg>

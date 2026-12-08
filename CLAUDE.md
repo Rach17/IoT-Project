@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, ~15 min). A live demo is optional.
+University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, 10 min, 2 min per speaker). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
 - Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends; 0006 covers how the Trend Alarm slope is computed; 0007 covers where ThingsBoard keeps the thresholds; 0008 covers how ThingsBoard raises Alarms; 0009 covers how Grafana's Alarm rules are generated.
@@ -23,6 +23,9 @@ Design is settled. The uv workspace, the `contracts` package and the Compose sta
 - `uv run --env-file .env bench run --backend custom --variant qos1 --profile 4g [--stations N --rep K --keep-backend --runs-dir runs/X]`: one condition end to end (about 75 s; run id `<backend>-<variant>-<profile>-s<N>-r<K>`; `--keep-backend` uses the Backend that is up and stops nothing; without it every other profile is stopped first; `--runs-dir` must be under `./runs`, the only folder the simulator's container can write to, and keeps trial runs apart from the campaign's, which `bench matrix` would otherwise skip as done).
 - `uv run --env-file .env bench matrix [--backend B --profile P --reps 3 --load --keep-backend --runs-dir runs/X]`: the experiment matrix, 108 runs by default, or with `--load` the load test (1, 10, 50 Stations, ideal, QoS 1 and keep-alive); about 2 h for the whole matrix.
 - `uv run bench charts [--runs-dir runs --out results/charts]`: SVG charts from the finished runs.
+- `uv run python docs/figures/render.py`: redraw the report's and the talk's figures (diagrams, and charts from `results/summary.md`) into `report/figures/` and `slides/assets/figures.js`; stdlib only.
+- `typst compile --root . --font-path report/fonts report/main.typ`: build the report PDF (fonts are vendored in `report/fonts/`; the appendix table is read from `results/summary.md`).
+- `python3 -m http.server 8765` then http://localhost:8765/slides/: the talk (reveal.js 6, vendored in `slides/vendor/`, no network needed; `S` opens the speaker notes).
 - `uv sync`: install every workspace member and the dev tools into `.venv` (Python 3.12, fetched by uv).
 - `uv run ruff check` and `uv run ruff format --check`: lint and format check (`uv run ruff format` to fix).
 - `uv run pytest`: unit tests (integration tests are skipped by default).

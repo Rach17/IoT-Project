@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img"><defs><marker id="components-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<line x1="60.0" y1="170.0" x2="1140.0" y2="170.0" stroke="#D5D9EE" stroke-width="1.5"/>
+<circle cx="60.0" cy="170.0" r="56.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="60.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#1734CE" text-anchor="middle">1</text>
+<text x="60.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">IoT Objects</text>
+<text x="60.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">Stations</text>
+<circle cx="240.0" cy="170.0" r="56.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="240.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#1734CE" text-anchor="middle">2</text>
+<text x="240.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">Resources</text>
+<text x="240.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">Telemetry Message</text>
+<circle cx="420.0" cy="170.0" r="56.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="420.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#1734CE" text-anchor="middle">3</text>
+<text x="420.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">Controller</text>
+<text x="420.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">broker · ingestion</text>
+<circle cx="600.0" cy="170.0" r="56.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="600.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#1734CE" text-anchor="middle">4</text>
+<text x="600.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">Database</text>
+<text x="600.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">PostgreSQL · InfluxDB</text>
+<circle cx="780.0" cy="170.0" r="56.0" fill="#1734CE" stroke="#1734CE" stroke-width="1.5"/>
+<text x="780.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="780.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">Analysis</text>
+<text x="780.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">Alarm rules</text>
+<circle cx="960.0" cy="170.0" r="56.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="960.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#1734CE" text-anchor="middle">6</text>
+<text x="960.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">Web Service</text>
+<text x="960.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">REST · WebSocket</text>
+<circle cx="1140.0" cy="170.0" r="56.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="1140.0" y="182.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="34" font-weight="800" fill="#1734CE" text-anchor="middle">7</text>
+<text x="1140.0" y="262.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#16182B" text-anchor="middle">Application</text>
+<text x="1140.0" y="286.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">dashboards</text>
+<text x="600.0" y="40.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="middle">data flow →</text>
+<text x="600.0" y="380.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="middle">← commands take the reverse path (future work: intake valve)</text>
+</svg>

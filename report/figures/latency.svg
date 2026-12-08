@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 370" width="1150" height="370" role="img"><defs><marker id="latency-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<text x="160.0" y="65.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="end">Station</text>
+<line x1="180.0" y1="60.0" x2="1110.0" y2="60.0" stroke="#D5D9EE" stroke-width="1.5"/>
+<text x="160.0" y="135.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="end">netem</text>
+<line x1="180.0" y1="130.0" x2="1110.0" y2="130.0" stroke="#D5D9EE" stroke-width="1.5"/>
+<text x="160.0" y="205.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="end">Backend</text>
+<line x1="180.0" y1="200.0" x2="1110.0" y2="200.0" stroke="#D5D9EE" stroke-width="1.5"/>
+<text x="160.0" y="275.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="end">bench subscriber</text>
+<line x1="180.0" y1="270.0" x2="1110.0" y2="270.0" stroke="#D5D9EE" stroke-width="1.5"/>
+<circle cx="220.0" cy="60.0" r="9.0" fill="#1734CE"/>
+<text x="220.0" y="36.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#16182B" text-anchor="middle">ts stamped</text>
+<line x1="226.0" y1="66.0" x2="380.0" y2="126.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#latency-arrow)"/>
+<rect x="385" y="118" width="190" height="24" rx="12" fill="#E6E9FA" stroke="#1734CE"/>
+<text x="480.0" y="135.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#16182B" text-anchor="middle">delay · jitter · loss</text>
+<line x1="580.0" y1="136.0" x2="690.0" y2="196.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#latency-arrow)"/>
+<rect x="695" y="186" width="200" height="28" rx="14" fill="#1734CE"/>
+<text x="795.0" y="205.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">store → broadcast</text>
+<line x1="900.0" y1="206.0" x2="990.0" y2="264.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#latency-arrow)"/>
+<circle cx="1000.0" cy="270.0" r="9.0" fill="#1734CE"/>
+<text x="1000.0" y="302.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#16182B" text-anchor="middle">arrival</text>
+<path d="M220,316 L220,326 L1000,326 L1000,316" fill="none" stroke="#1734CE" stroke-width="1.5"/>
+<rect x="470" y="334" width="290" height="28" rx="14" fill="#1734CE"/>
+<text x="615.0" y="353.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">latency = arrival − ts (same clock)</text>
+</svg>

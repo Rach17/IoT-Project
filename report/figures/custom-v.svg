@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 496" width="520" height="496" role="img"><defs><marker id="custom-v-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<g>
+<rect x="14.0" y="14.0" width="210.0" height="58.0" rx="29.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="119.0" y="41.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">Station</text>
+<text x="119.0" y="60.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">MQTT · HTTP</text>
+</g>
+<line x1="119.0" y1="75.0" x2="119.0" y2="93.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#custom-v-arrow)"/>
+<g>
+<rect x="14.0" y="96.0" width="210.0" height="58.0" rx="29.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="119.0" y="123.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">Mosquitto</text>
+<text x="119.0" y="142.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">or POST /api/telemetry</text>
+</g>
+<line x1="119.0" y1="157.0" x2="119.0" y2="175.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#custom-v-arrow)"/>
+<g>
+<rect x="14.0" y="178.0" width="210.0" height="58.0" rx="29.0" fill="#1734CE" stroke="#1734CE" stroke-width="1.5"/>
+<text x="119.0" y="205.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">FastAPI</text>
+<text x="119.0" y="224.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#FFFFFF" text-anchor="middle">validate · store</text>
+</g>
+<line x1="119.0" y1="239.0" x2="119.0" y2="257.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#custom-v-arrow)"/>
+<text x="246.0" y="203.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="start">Shared contract</text>
+<text x="246.0" y="224.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="start">Alarm engine in memory</text>
+<g>
+<rect x="14.0" y="260.0" width="210.0" height="58.0" rx="29.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="119.0" y="287.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">PostgreSQL</text>
+<text x="119.0" y="306.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">telemetry · alarm</text>
+</g>
+<line x1="119.0" y1="321.0" x2="119.0" y2="339.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#custom-v-arrow)"/>
+<text x="246.0" y="295.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="start">Every message stored once</text>
+<g>
+<rect x="14.0" y="342.0" width="210.0" height="58.0" rx="29.0" fill="#1734CE" stroke="#1734CE" stroke-width="1.5"/>
+<text x="119.0" y="369.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">WebSocket</text>
+<text x="119.0" y="388.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#FFFFFF" text-anchor="middle">/ws/telemetry</text>
+</g>
+<line x1="119.0" y1="403.0" x2="119.0" y2="421.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#custom-v-arrow)"/>
+<text x="246.0" y="367.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="start">Pushed live</text>
+<text x="246.0" y="388.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="start">to dashboard and bench</text>
+<g>
+<rect x="14.0" y="424.0" width="210.0" height="58.0" rx="29.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="119.0" y="451.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">Dashboard</text>
+<text x="119.0" y="470.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">plain JS</text>
+</g>
+<text x="246.0" y="459.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="start">No build step, no CDN</text>
+</svg>

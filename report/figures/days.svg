@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img"><defs><marker id="days-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<rect x="20.0" y="70.0" width="1160.0" height="200.0" rx="0" fill="none" stroke="#1734CE" stroke-width="1.5"/>
+<text x="38.0" y="50.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="30" font-weight="800" fill="#16182B" text-anchor="start">D1</text>
+<text x="136.0" y="165.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#16182B" text-anchor="middle">Contracts</text>
+<text x="136.0" y="195.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">message · rules · Compose</text>
+<text x="270.0" y="50.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="30" font-weight="800" fill="#16182B" text-anchor="start">D2</text>
+<line x1="252.0" y1="70.0" x2="252.0" y2="270.0" stroke="#1734CE" stroke-width="1.5"/>
+<text x="368.0" y="165.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#16182B" text-anchor="middle">Build</text>
+<text x="368.0" y="195.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">simulator · 3 Backends</text>
+<text x="502.0" y="50.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="30" font-weight="800" fill="#16182B" text-anchor="start">D3</text>
+<line x1="484.0" y1="70.0" x2="484.0" y2="270.0" stroke="#1734CE" stroke-width="1.5"/>
+<text x="600.0" y="165.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#16182B" text-anchor="middle">Integrate</text>
+<text x="600.0" y="195.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">Alarms · dashboards · freeze</text>
+<text x="734.0" y="50.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="30" font-weight="800" fill="#16182B" text-anchor="start">D4</text>
+<line x1="716.0" y1="70.0" x2="716.0" y2="270.0" stroke="#1734CE" stroke-width="1.5"/>
+<rect x="716.0" y="70" width="232.0" height="200" fill="#1734CE"/>
+<text x="832.0" y="165.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">Measure</text>
+<text x="832.0" y="195.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#FFFFFF" text-anchor="middle">108 runs + load test</text>
+<text x="966.0" y="50.0" font-family="'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-stretch="125%" font-size="30" font-weight="800" fill="#16182B" text-anchor="start">D5</text>
+<line x1="948.0" y1="70.0" x2="948.0" y2="270.0" stroke="#1734CE" stroke-width="1.5"/>
+<text x="1064.0" y="165.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#16182B" text-anchor="middle">Explain</text>
+<text x="1064.0" y="195.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="middle">report · slides · rehearsal</text>
+</svg>

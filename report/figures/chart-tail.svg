@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" width="1100" height="440" role="img"><defs><marker id="chart-tail-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<line x1="80.0" y1="370.0" x2="1080.0" y2="370.0" stroke="#D5D9EE" stroke-width="1"/>
+<text x="70.0" y="375.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="end">0</text>
+<line x1="80.0" y1="285.0" x2="1080.0" y2="285.0" stroke="#D5D9EE" stroke-width="1"/>
+<text x="70.0" y="290.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="end">500</text>
+<line x1="80.0" y1="200.0" x2="1080.0" y2="200.0" stroke="#D5D9EE" stroke-width="1"/>
+<text x="70.0" y="205.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="end">1000</text>
+<line x1="80.0" y1="115.0" x2="1080.0" y2="115.0" stroke="#D5D9EE" stroke-width="1"/>
+<text x="70.0" y="120.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="end">1500</text>
+<line x1="80.0" y1="30.0" x2="1080.0" y2="30.0" stroke="#D5D9EE" stroke-width="1"/>
+<text x="70.0" y="35.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="end">2000</text>
+<text x="20.0" y="16.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B6F85" text-anchor="start">p95 ms, degraded</text>
+<text x="205.0" y="398.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="middle">MQTT QoS 0</text>
+<rect x="114.2" y="299.6" width="56.5" height="70.4" fill="#1734CE" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="142.5" y="291.6" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">414</text>
+<rect x="176.8" y="265.6" width="56.5" height="104.4" fill="#8E9CE8" stroke="#8E9CE8" stroke-width="1.5" class="bar"/>
+<text x="205.0" y="257.6" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">614</text>
+<rect x="239.2" y="161.7" width="56.5" height="208.3" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="267.5" y="153.7" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">1225</text>
+<text x="455.0" y="398.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="middle">MQTT QoS 1</text>
+<rect x="364.2" y="288.9" width="56.5" height="81.1" fill="#1734CE" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="392.5" y="280.9" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">477</text>
+<rect x="426.8" y="276.3" width="56.5" height="93.7" fill="#8E9CE8" stroke="#8E9CE8" stroke-width="1.5" class="bar"/>
+<text x="455.0" y="268.3" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">551</text>
+<rect x="489.2" y="146.6" width="56.5" height="223.4" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="517.5" y="138.6" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">1314</text>
+<text x="705.0" y="398.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="middle">HTTP keep-alive</text>
+<rect x="614.2" y="257.1" width="56.5" height="112.9" fill="#1734CE" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="642.5" y="249.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">664</text>
+<rect x="676.8" y="238.4" width="56.5" height="131.6" fill="#8E9CE8" stroke="#8E9CE8" stroke-width="1.5" class="bar"/>
+<text x="705.0" y="230.4" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">774</text>
+<rect x="739.2" y="143.1" width="56.5" height="226.9" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="767.5" y="135.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">1335</text>
+<text x="955.0" y="398.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#16182B" text-anchor="middle">HTTP new conn.</text>
+<rect x="864.2" y="128.1" width="56.5" height="241.9" fill="#1734CE" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="892.5" y="120.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">1423</text>
+<rect x="926.8" y="121.5" width="56.5" height="248.5" fill="#8E9CE8" stroke="#8E9CE8" stroke-width="1.5" class="bar"/>
+<text x="955.0" y="113.5" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">1462</text>
+<rect x="989.2" y="59.4" width="56.5" height="310.6" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5" class="bar"/>
+<text x="1017.5" y="51.4" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16182B" text-anchor="middle">1827</text>
+<rect x="80" y="414" width="18" height="18" fill="#1734CE" stroke="#1734CE" stroke-width="1.5"/>
+<text x="106.0" y="428.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16182B" text-anchor="start">Custom</text>
+<rect x="174" y="414" width="18" height="18" fill="#8E9CE8" stroke="#8E9CE8" stroke-width="1.5"/>
+<text x="200.0" y="428.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16182B" text-anchor="start">ThingsBoard</text>
+<rect x="313" y="414" width="18" height="18" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="339.0" y="428.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16182B" text-anchor="start">TIG</text>
+</svg>

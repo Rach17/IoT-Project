@@ -32,6 +32,10 @@ src = ["contracts/src", "simulator/src", "backends/custom/src", "backends/things
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# SVG markup lives in long f-strings.
+"docs/figures/render.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "-m", "not integration"]

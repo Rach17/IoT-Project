@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" width="1100" height="400" role="img"><defs><marker id="severity-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<text x="20.0" y="74.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#16182B" text-anchor="start">Temperature</text>
+<text x="20.0" y="98.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="start">°C</text>
+<rect x="230.0" y="54" width="210.0" height="40" fill="#1734CE" stroke="#1734CE" stroke-width="1"/>
+<rect x="440.0" y="54" width="105.0" height="40" fill="#8E9CE8" stroke="#1734CE" stroke-width="1"/>
+<rect x="545.0" y="54" width="210.0" height="40" fill="#E6E9FA" stroke="#1734CE" stroke-width="1"/>
+<rect x="755.0" y="54" width="105.0" height="40" fill="#8E9CE8" stroke="#1734CE" stroke-width="1"/>
+<rect x="860.0" y="54" width="210.0" height="40" fill="#1734CE" stroke="#1734CE" stroke-width="1"/>
+<text x="440.0" y="118.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">10</text>
+<text x="545.0" y="118.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">15</text>
+<text x="755.0" y="118.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">25</text>
+<text x="860.0" y="118.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">30</text>
+<text x="20.0" y="184.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#16182B" text-anchor="start">pH</text>
+<text x="20.0" y="208.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="start">—</text>
+<rect x="230.0" y="164" width="240.0" height="40" fill="#1734CE" stroke="#1734CE" stroke-width="1"/>
+<rect x="470.0" y="164" width="60.0" height="40" fill="#8E9CE8" stroke="#1734CE" stroke-width="1"/>
+<rect x="530.0" y="164" width="240.0" height="40" fill="#E6E9FA" stroke="#1734CE" stroke-width="1"/>
+<rect x="770.0" y="164" width="60.0" height="40" fill="#8E9CE8" stroke="#1734CE" stroke-width="1"/>
+<rect x="830.0" y="164" width="240.0" height="40" fill="#1734CE" stroke="#1734CE" stroke-width="1"/>
+<text x="470.0" y="228.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">6</text>
+<text x="530.0" y="228.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">6.5</text>
+<text x="770.0" y="228.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">8.5</text>
+<text x="830.0" y="228.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">9</text>
+<text x="20.0" y="294.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#16182B" text-anchor="start">Turbidity</text>
+<text x="20.0" y="318.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="start">NTU</text>
+<rect x="230.0" y="274" width="52.5" height="40" fill="#E6E9FA" stroke="#1734CE" stroke-width="1"/>
+<rect x="282.5" y="274" width="472.5" height="40" fill="#8E9CE8" stroke="#1734CE" stroke-width="1"/>
+<rect x="755.0" y="274" width="315.0" height="40" fill="#1734CE" stroke="#1734CE" stroke-width="1"/>
+<text x="282.5" y="338.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">5</text>
+<text x="755.0" y="338.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#16182B" text-anchor="middle">50</text>
+<rect x="230" y="360" width="26" height="18" fill="#E6E9FA" stroke="#1734CE" stroke-width="1"/>
+<text x="266.0" y="375.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16182B" text-anchor="start">Compliant</text>
+<rect x="420" y="360" width="26" height="18" fill="#8E9CE8" stroke="#1734CE" stroke-width="1"/>
+<text x="456.0" y="375.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16182B" text-anchor="start">Warning</text>
+<rect x="610" y="360" width="26" height="18" fill="#1734CE" stroke="#1734CE" stroke-width="1"/>
+<text x="646.0" y="375.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16182B" text-anchor="start">Critical</text>
+<text x="1070.0" y="375.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#6B6F85" text-anchor="end">on a threshold → milder Severity</text>
+</svg>

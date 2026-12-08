@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img"><defs><marker id="tig-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1734CE"/></marker></defs>
+<g>
+<rect x="20.0" y="70.0" width="165.0" height="76.0" rx="38.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="102.5" y="106.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">Station</text>
+<text x="102.5" y="125.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">MQTT · HTTP</text>
+</g>
+<line x1="191.0" y1="108.0" x2="213.0" y2="108.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#tig-arrow)"/>
+<g>
+<rect x="219.0" y="70.0" width="165.0" height="76.0" rx="38.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="301.5" y="106.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">Mosquitto</text>
+<text x="301.5" y="125.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">:1883 / :8080</text>
+</g>
+<line x1="390.0" y1="108.0" x2="412.0" y2="108.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#tig-arrow)"/>
+<g>
+<rect x="418.0" y="70.0" width="165.0" height="76.0" rx="38.0" fill="#1734CE" stroke="#1734CE" stroke-width="1.5"/>
+<text x="500.5" y="106.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">Telegraf</text>
+<text x="500.5" y="125.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#FFFFFF" text-anchor="middle">parse · batch</text>
+</g>
+<line x1="589.0" y1="108.0" x2="611.0" y2="108.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#tig-arrow)"/>
+<g>
+<rect x="617.0" y="70.0" width="165.0" height="76.0" rx="38.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="699.5" y="106.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">InfluxDB</text>
+<text x="699.5" y="125.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">time series</text>
+</g>
+<line x1="788.0" y1="108.0" x2="810.0" y2="108.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#tig-arrow)"/>
+<g>
+<rect x="816.0" y="70.0" width="165.0" height="76.0" rx="38.0" fill="#1734CE" stroke="#1734CE" stroke-width="1.5"/>
+<text x="898.5" y="106.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">Flux rules</text>
+<text x="898.5" y="125.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#FFFFFF" text-anchor="middle">Alarms (10 s)</text>
+</g>
+<line x1="987.0" y1="108.0" x2="1009.0" y2="108.0" stroke="#1734CE" stroke-width="1.5" marker-end="url(#tig-arrow)"/>
+<g>
+<rect x="1015.0" y="70.0" width="165.0" height="76.0" rx="38.0" fill="#E6E9FA" stroke="#1734CE" stroke-width="1.5"/>
+<text x="1097.5" y="106.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#16182B" text-anchor="middle">Grafana</text>
+<text x="1097.5" y="125.1" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.959999999999999" font-weight="400" fill="#6B6F85" text-anchor="middle">dashboard</text>
+</g>
+<text x="500.5" y="172.0" font-family="'DM Sans', 'DM Sans 9pt', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B6F85" text-anchor="middle">flush every 1 s</text>
+</svg>
