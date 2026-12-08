@@ -131,7 +131,7 @@ are ours too.
 
 For water-quality monitoring, where Readings come every few seconds and an Alarm within a second is
 plenty, all three meet the need. The choice depends on what else matters (@tab-summary). *ThingsBoard*
-suits a team that wants device management, users and alarms on day one and can afford its memory.
+suits a team that wants device management, users and alarms out of the box and can afford its memory.
 *TIG* suits monitoring and dashboards first, where a one-second delay is irrelevant and Grafana's
 visual work is free. A *Custom* Backend suits tight latency, small hardware (an edge gateway) or
 unusual logic, as long as the team accepts building and hardening every piece. And on any of them,

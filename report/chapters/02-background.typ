@@ -105,7 +105,7 @@ development. @tab-steps shows where each step is in this project.
     [6], [IoT components], [@fig-components],
     [7], [Functional view], [@fig-chain and the three Backend pipelines],
     [8], [Operational view], [Pinned images, Compose profiles, one Backend at a time],
-    [9], [Integration], [Integration tests per Pipeline, freeze at the end of day 3],
+    [9], [Integration], [Integration tests per Pipeline, run before any measurement],
     [10], [Application development], [Three dashboards and the bench],
   ),
   caption: [The ten design steps of the course, applied.],

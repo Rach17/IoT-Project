@@ -859,38 +859,6 @@ def fig_matrix(p: Palette) -> Svg:
     return s
 
 
-def fig_days(p: Palette) -> Svg:
-    s = Svg("days", 1200, 300, p)
-    days = [
-        ("D1", "Contracts", "message · rules · Compose"),
-        ("D2", "Build", "simulator · 3 Backends"),
-        ("D3", "Integrate", "Alarms · dashboards · freeze"),
-        ("D4", "Measure", "108 runs + load test"),
-        ("D5", "Explain", "report · slides · rehearsal"),
-    ]
-    w = 1160 / 5
-    s.box(20, 70, 1160, 200, r=0)
-    for i, (d, title, what) in enumerate(days):
-        x = 20 + i * w
-        s.text(x + 18, 50, d, size=30, weight=800, display=True)
-        if i:
-            s.line(x, 70, x, 270, arrow=False)
-        strong = i == 3
-        if strong:
-            s.add(f'<rect x="{x}" y="70" width="{w}" height="200" fill="{p.ink}"/>')
-        s.text(
-            x + w / 2,
-            165,
-            title,
-            size=24,
-            weight=700,
-            anchor="middle",
-            fill=p.on_ink if strong else p.text,
-        )
-        s.text(x + w / 2, 195, what, size=13, anchor="middle", fill=p.on_ink if strong else p.muted)
-    return s
-
-
 # ---------------------------------------------------------------------------- charts
 
 
@@ -1115,7 +1083,6 @@ FIGURES: dict[str, Callable[[Palette], Svg]] = {
     "tig-v": fig_tig_v,
     "latency": fig_latency,
     "matrix": fig_matrix,
-    "days": fig_days,
     "chart-latency": chart_latency,
     "chart-latency-http": chart_latency_http,
     "chart-tail": chart_tail,

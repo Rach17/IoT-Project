@@ -37,21 +37,15 @@ matter. We therefore set ourselves a comparative goal:
     a bench measures every run from outside.],
 ) <fig-chain>
 
-== Approach in five days
+== Approach
 
 The team of five split the work by component: one person on the simulator and network
 emulation, one on ThingsBoard, one on the Custom Backend, one on the Custom dashboard and TIG, and
 one on the bench, report and talk. To let five people build in parallel without drifting apart,
-the first day produced only *contracts*: the message format, the thresholds and the Alarm rules,
+the work started with *contracts* only: the message format, the thresholds and the Alarm rules,
 written as a Python package and as files every Backend reads. Every later decision with a
 trade-off was written down as an ADR, and every change went through a pull request reviewed by a
 teammate, with continuous integration running the linter and 374 unit tests.
-
-#figure(
-  image("/report/figures/days.svg", width: 80%),
-  caption: [The five days. Contracts first, an integration freeze at the end of day 3, then
-    measurement and explanation.],
-)
 
 Everything runs locally in Docker Compose, with one Backend started at a time, so that the
 conditions can be repeated exactly (ADR 0001). A cloud virtual machine would have given a real

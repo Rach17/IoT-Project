@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Sensor to cloud · Water-quality monitoring</title>
+  <meta name="claude:search" content="A 20-slide talk comparing three IoT Backends for water-quality monitoring with simulated sensors: ThingsBoard, a custom FastAPI service and the TIG stack. Cobalt blue, near-black and white slides with big circles, numbered squares, diagrams and charts of latency, loss, bandwidth and resource use. Page through with the arrow keys, like a conference pitch deck.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="vendor/reveal/reset.css">
   <link rel="stylesheet" href="vendor/reveal/reveal.css">
@@ -24,7 +25,7 @@
       <span>Adel HADJ ARAB</span><span>Abderrahmane RACHEDI</span><span>Rayane BELHOUCINE</span><span>Mohamed [LAST NAME]</span><span>Nabil [LAST NAME]</span>
     </div>
   </div>
-  <aside class="notes">Speaker 1. Good morning. Our assigned topic: from IoT device simulation to cloud application, applied to water-quality monitoring. We did not build it once. We built it three times, and measured.</aside>
+  <aside class="notes">P1. Good morning. Our assigned topic: from IoT device simulation to cloud application, applied to water-quality monitoring. We did not build it once. We built it three times, and measured.</aside>
 </section>
 
 <!-- ============================================================ 1 · THE QUESTION -->
@@ -37,7 +38,7 @@
     </div>
     <div class="small muted" style="margin-top:22px">a ready-made platform · a service we wrote · an open-source stack</div>
   </div>
-  <aside class="notes">Speaker 1. The question every IoT team meets: use a platform, write your own, or assemble open-source parts? We built all three on the same chain, so the comparison is fair.</aside>
+  <aside class="notes">P1. The question every IoT team meets: use a platform, write your own, or assemble open-source parts? We built all three on the same chain, so the comparison is fair.</aside>
 </section>
 
 <!-- ============================================================ 2 · THREE PARAMETERS -->
@@ -63,7 +64,7 @@
       <span class="pill">Trend Alarm · changing too fast</span>
     </div>
   </div>
-  <aside class="notes">Speaker 1. Three Parameters, each with Compliant, Warning and Critical ranges. Two kinds of Alarm: a Threshold Alarm when a value leaves its range, and a Trend Alarm when it changes too fast, even while still in range.</aside>
+  <aside class="notes">P1. Three Parameters, each with Compliant, Warning and Critical ranges. Two kinds of Alarm: a Threshold Alarm when a value leaves its range, and a Trend Alarm when it changes too fast, even while still in range.</aside>
 </section>
 
 <!-- ============================================================ 3 · SPIKE SCENARIO -->
@@ -72,7 +73,7 @@
     <div class="statement" style="margin-bottom:18px">Storm runoff: turbidity 2 → 82 NTU</div>
     <div class="fig grow" data-fig="spike-dark" style="display:flex;align-items:center"></div>
   </div>
-  <aside class="notes">Speaker 1. Here is one of our Scenarios: runoff after heavy rain. Turbidity spikes to 82. The Threshold Alarm goes Warning, Critical, Warning, then clears — one Alarm, its Severity moving. The fast rise and the fall each open a Trend Alarm.</aside>
+  <aside class="notes">P1. Here is one of our Scenarios: runoff after heavy rain. Turbidity spikes to 82. The Threshold Alarm goes Warning, Critical, Warning, then clears — one Alarm, its Severity moving. The fast rise and the fall each open a Trend Alarm.</aside>
 </section>
 
 <!-- ============================================================ 4 · THE CHAIN -->
@@ -84,7 +85,7 @@
     </div>
     <div class="fig grow" data-fig="chain" style="display:flex;align-items:center;margin-top:20px"></div>
   </div>
-  <aside class="notes">Speaker 1. The whole chain, on the course's layered model. Perception: simulated Stations. Transport: MQTT or HTTP through an emulated network. Processing and application: one of three Backends, swapped in turn. And a bench measures everything from outside.</aside>
+  <aside class="notes">P1. The whole chain, on the course's layered model. Perception: simulated Stations. Transport: MQTT or HTTP through an emulated network. Processing and application: one of three Backends, swapped in turn. And a bench measures everything from outside.</aside>
 </section>
 
 <!-- ============================================================ 5 · CONTRACT FIRST -->
@@ -92,12 +93,12 @@
   <div class="frame" style="flex-direction:row;align-items:center;gap:56px">
     <div style="flex:1">
       <div class="sq">01</div>
-      <div class="statement" style="margin-top:36px">Day 1: we wrote the contract, not the code.</div>
+      <div class="statement" style="margin-top:36px">First the contract, then the code.</div>
       <div class="small muted" style="margin-top:18px">one message · one set of thresholds · one Alarm lifecycle, shared by 3 Backends and 5 people</div>
     </div>
     <div class="fig" data-fig="message-dark" style="width:560px"></div>
   </div>
-  <aside class="notes">Speaker 2. Five people, three tools, five days. To stay comparable, day one produced only the contract: the Telemetry Message, the thresholds and the Alarm rules, as a shared Python package and shared test cases. Every Backend is tested against the same cases. Now, the devices.</aside>
+  <aside class="notes">P2. Five people, three tools. To stay comparable, we wrote the contract before any code: the Telemetry Message, the thresholds and the Alarm rules, as a shared Python package and shared test cases. Every Backend is tested against the same cases. Now, the devices.</aside>
 </section>
 
 <!-- ============================================================ 6 · SIMULATION -->
@@ -116,7 +117,7 @@
       <span class="pill">nominal</span><span class="pill">turbidity spike</span><span class="pill">thermal drift + acidification</span>
     </div>
   </div>
-  <aside class="notes">Speaker 2. Our Stations are simulated, but realistic: each Sensor adds noise, rounds to its resolution and clamps to its range — temperature behaves like a DS18B20. Scenarios script the water: nominal, a turbidity spike, a warm acidic drift. Seeded, so every run sends the same Readings. Each Station sends 5 messages per second on one connection.</aside>
+  <aside class="notes">P2. Our Stations are simulated, but realistic: each Sensor adds noise, rounds to its resolution and clamps to its range — temperature behaves like a DS18B20. Scenarios script the water: nominal, a turbidity spike, a warm acidic drift. Seeded, so every run sends the same Readings. Each Station sends 5 messages per second on one connection.</aside>
 </section>
 
 <!-- ============================================================ 7 · NETWORK -->
@@ -135,7 +136,7 @@
       <span class="pill">MQTT QoS 0</span><span class="pill">MQTT QoS 1</span><span class="pill">HTTP keep-alive</span><span class="pill">HTTP new connection</span>
     </div>
   </div>
-  <aside class="notes">Speaker 2. A water Station in a river is usually on cellular. So we emulate three Network Profiles with tc netem: ideal, 4G with 50 ms and half a percent loss, and degraded with 200 ms and 5 % loss. And four ways to send: MQTT QoS 0 and 1, HTTP with keep-alive, and HTTP opening a new connection per message.</aside>
+  <aside class="notes">P2. A water Station in a river is usually on cellular. So we emulate three Network Profiles with tc netem: ideal, 4G with 50 ms and half a percent loss, and degraded with 200 ms and 5 % loss. And four ways to send: MQTT QoS 0 and 1, HTTP with keep-alive, and HTTP opening a new connection per message.</aside>
 </section>
 
 <!-- ============================================================ 8 · THREE BACKENDS -->
@@ -149,40 +150,40 @@
       <div class="center" style="display:flex;flex-direction:column;gap:16px"><span class="pill lg">TIG</span><span class="small muted">assembled</span></div>
     </div>
   </div>
-  <aside class="notes">Speaker 3. Three Backends, three styles: ThingsBoard is configured inside a platform, Custom is written by us, TIG is assembled from parts. All three store every Reading, show a dashboard and raise the same Alarms.</aside>
+  <aside class="notes">P3. Three Backends, three styles: ThingsBoard is configured inside a platform, Custom is written by us, TIG is assembled from parts. All three store every Reading, show a dashboard and raise the same Alarms.</aside>
 </section>
 
 <!-- ============================================================ 9 · THINGSBOARD -->
 <section class="white split" data-background-color="#FFFFFF" data-label="03 · ThingsBoard">
-  <div class="panel"><img class="shot" src="../docs/screenshots/thingsboard-dashboard.png" alt="ThingsBoard dashboard"></div>
+  <div class="panel"><img class="shot" src="assets/screens/thingsboard-dashboard.png" alt="ThingsBoard dashboard"></div>
   <div class="side">
     <div class="display h-m accent">ThingsBoard</div>
     <div class="small muted" style="margin-top:12px">a ready-made IoT platform, provisioned as code</div>
     <div class="fig" data-fig="thingsboard-v" style="margin-top:30px"></div>
   </div>
-  <aside class="notes">Speaker 3. ThingsBoard gives devices, rules, alarms and dashboards out of the box. We provision 50 devices and everything else from a script. The platform fought our contract once: its new alarm fields never lower an Alarm's Severity. So Threshold Alarms live in a rule chain, and Trend Alarms in calculated fields that compute the slope.</aside>
+  <aside class="notes">P3. ThingsBoard gives devices, rules, alarms and dashboards out of the box. We provision 50 devices and everything else from a script. The platform fought our contract once: its new alarm fields never lower an Alarm's Severity. So Threshold Alarms live in a rule chain, and Trend Alarms in calculated fields that compute the slope.</aside>
 </section>
 
 <!-- ============================================================ 10 · CUSTOM -->
 <section class="white split" data-background-color="#FFFFFF" data-label="04 · Custom">
-  <div class="panel"><img class="shot" src="../docs/screenshots/custom-dashboard.png" alt="Custom dashboard"></div>
+  <div class="panel"><img class="shot" src="assets/screens/custom-dashboard.png" alt="Custom dashboard"></div>
   <div class="side">
     <div class="display h-m accent">Custom</div>
     <div class="small muted" style="margin-top:12px">FastAPI · PostgreSQL · WebSocket · plain-JS dashboard</div>
     <div class="fig" data-fig="custom-v" style="margin-top:30px"></div>
   </div>
-  <aside class="notes">Speaker 4. Our own Backend: FastAPI takes HTTP posts and MQTT, validates with the shared contract, stores in PostgreSQL, and pushes each new message over a WebSocket to the dashboard. An in-memory engine raises the Alarms. Every behaviour is ours — which is both its strength and, we will see, its risk.</aside>
+  <aside class="notes">P3. Our own Backend: FastAPI takes HTTP posts and MQTT, validates with the shared contract, stores in PostgreSQL, and pushes each new message over a WebSocket to the dashboard. An in-memory engine raises the Alarms. Every behaviour is ours — which is both its strength and, we will see, its risk.</aside>
 </section>
 
 <!-- ============================================================ 11 · TIG -->
 <section class="white split" data-background-color="#FFFFFF" data-label="04 · TIG">
-  <div class="panel"><img class="shot" src="../docs/screenshots/tig-grafana-dashboard.png" alt="Grafana dashboard"></div>
+  <div class="panel"><img class="shot" src="assets/screens/tig-grafana-dashboard.png" alt="Grafana dashboard"></div>
   <div class="side">
     <div class="display h-m accent">TIG</div>
     <div class="small muted" style="margin-top:12px">Telegraf · InfluxDB · Grafana</div>
     <div class="fig" data-fig="tig-v" style="margin-top:30px"></div>
   </div>
-  <aside class="notes">Speaker 4. TIG is the classic monitoring stack. Telegraf reads MQTT and HTTP and batches into InfluxDB every second; Grafana draws the dashboard and runs the Alarm rules. Grafana cannot read our thresholds file, so a generator writes its rules from it. Least squares in Flux matches our Python to twelve decimals.</aside>
+  <aside class="notes">P4. TIG is the classic monitoring stack. Telegraf reads MQTT and HTTP and batches into InfluxDB every second; Grafana draws the dashboard and runs the Alarm rules. Grafana cannot read our thresholds file, so a generator writes its rules from it. Least squares in Flux matches our Python to twelve decimals.</aside>
 </section>
 
 <!-- ============================================================ 12 · METHOD -->
@@ -197,7 +198,7 @@
       <span class="pill">latency = arrival − ts</span><span class="pill">loss = sent − held</span><span class="pill">bytes · tcpdump</span><span class="pill">CPU/RAM · docker stats</span>
     </div>
   </div>
-  <aside class="notes">Speaker 4. Every combination: 3 Backends, 4 ways to send, 3 networks, 3 repetitions, plus a load test with 10 and 50 Stations. 144 runs, one command. Latency is measured on one clock, from the Reading's timestamp to its arrival back at a subscriber. Loss is what was sent minus what the Backend actually holds.</aside>
+  <aside class="notes">P4. Every combination: 3 Backends, 4 ways to send, 3 networks, 3 repetitions, plus a load test with 10 and 50 Stations. 144 runs, one command. Latency is measured on one clock, from the Reading's timestamp to its arrival back at a subscriber. Loss is what was sent minus what the Backend actually holds.</aside>
 </section>
 
 <!-- ============================================================ 13 · LATENCY -->
@@ -211,7 +212,7 @@
     </div>
     <div class="fig grow" data-fig="chart-latency" style="margin-top:12px;display:flex;align-items:flex-end"></div>
   </div>
-  <aside class="notes">Speaker 5. On a good network the Backend is the whole story: 8 ms for Custom, 63 for ThingsBoard, about 600 for TIG — and that is not slowness, it is Telegraf batching every second. Add 4G and everyone pays about 50 ms; on the degraded link the network dominates and the gaps shrink.</aside>
+  <aside class="notes">P4. On a good network the Backend is the whole story: 8 ms for Custom, 63 for ThingsBoard, about 600 for TIG — and that is not slowness, it is Telegraf batching every second. Add 4G and everyone pays about 50 ms; on the degraded link the network dominates and the gaps shrink.</aside>
 </section>
 
 <!-- ============================================================ 14 · LOSS -->
@@ -221,7 +222,7 @@
     <div class="statement" style="margin-top:60px">5 % packet loss → 0 messages lost</div>
     <div class="small muted" style="margin-top:22px">TCP resends what the network drops: loss becomes latency</div>
   </div>
-  <aside class="notes">Speaker 5. Our most surprising result. Under 5 % packet loss, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as latency in the tail, not as missing data. The worst tail is HTTP with a new connection per message: every handshake pays the bad link.</aside>
+  <aside class="notes">P5. Our most surprising result. Under 5 % packet loss, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as latency in the tail, not as missing data. The worst tail is HTTP with a new connection per message: every handshake pays the bad link.</aside>
 </section>
 
 <!-- ============================================================ 15 · BYTES -->
@@ -233,7 +234,7 @@
     </div>
     <div class="fig grow" data-fig="chart-bytes" style="margin-top:12px;display:flex;align-items:flex-end"></div>
   </div>
-  <aside class="notes">Speaker 5. The protocol decides the traffic. MQTT QoS 0: about 255 bytes per message. HTTP keep-alive: 700. A new connection each time: 1200 to 1460. On a metered cellular plan at 5 messages per second, that is 110 MB a day against 520.</aside>
+  <aside class="notes">P5. The protocol decides the traffic. MQTT QoS 0: about 255 bytes per message. HTTP keep-alive: 700. A new connection each time: 1200 to 1460. On a metered cellular plan at 5 messages per second, that is 110 MB a day against 520.</aside>
 </section>
 
 <!-- ============================================================ 16 · RESOURCES -->
@@ -245,7 +246,7 @@
     </div>
     <div class="fig hbar grow" data-fig="chart-resources" style="margin-top:30px;display:flex;align-items:center"></div>
   </div>
-  <aside class="notes">Speaker 5. The bill. For one Station, ThingsBoard's Java node and database need 1.5 GiB and a third of a core. TIG needs half a GiB. Our Custom Backend: 76 MiB and under 5 % of a core. A platform carries every feature it offers, used or not.</aside>
+  <aside class="notes">P5. The bill. For one Station, ThingsBoard's Java node and database need 1.5 GiB and a third of a core. TIG needs half a GiB. Our Custom Backend: 76 MiB and under 5 % of a core. A platform carries every feature it offers, used or not.</aside>
 </section>
 
 <!-- ============================================================ 17 · LOAD -->
@@ -264,14 +265,14 @@
       <span class="pill">Platforms hold latency, burn 3–4 cores</span>
     </div>
   </div>
-  <aside class="notes">Speaker 5. At 50 Stations the platforms keep their latency but burn three to four CPU cores. Our Custom Backend stays fastest over HTTP, but its MQTT consumer handles one message at a time and falls behind: 3.6 seconds median and 4 % lost. The price of writing it ourselves — and the fix is known: batch the inserts.</aside>
+  <aside class="notes">P5. At 50 Stations the platforms keep their latency but burn three to four CPU cores. Our Custom Backend stays fastest over HTTP, but its MQTT consumer handles one message at a time and falls behind: 3.6 seconds median and 4 % lost. The price of writing it ourselves — and the fix is known: batch the inserts.</aside>
 </section>
 
 <!-- ============================================================ 17 · VERDICT -->
 <section class="white verdict" data-background-color="#FFFFFF" data-label="Conclusion">
   <div class="abs circle fill" style="left:470px;top:-120px;width:1008px;height:1008px;border-radius:50%"></div>
   <div class="abs circle" style="left:600px;top:140px;width:350px;height:350px;background:#fff;color:var(--blue)">
-    <div class="display h-s">ThingsBoard</div><div class="small" style="margin-top:12px">features on day one<br>pays in memory</div>
+    <div class="display h-s">ThingsBoard</div><div class="small" style="margin-top:12px">features out of the box<br>pays in memory</div>
   </div>
   <div class="abs circle" style="left:980px;top:80px;width:280px;height:280px;background:#fff;color:var(--blue)">
     <div class="display h-s">Custom</div><div class="small" style="margin-top:12px">fastest, lightest<br>pays in effort</div>
@@ -283,7 +284,7 @@
     <div class="statement accent" style="font-size:40px">No stack wins everywhere.</div>
     <div class="small muted" style="margin-top:16px">MQTT over one connection is the frugal way to send, on any of them.</div>
   </div>
-  <aside class="notes">Speaker 5. So which one? ThingsBoard if you want devices, users and alarms on day one and can afford the memory. TIG if dashboards come first and a second of delay is irrelevant. Custom for tight latency or small hardware, if you accept building and hardening every piece. On any of them, send with MQTT.</aside>
+  <aside class="notes">P5. So which one? ThingsBoard if you want devices, users and alarms out of the box and can afford the memory. TIG if dashboards come first and a second of delay is irrelevant. Custom for tight latency or small hardware, if you accept building and hardening every piece. On any of them, send with MQTT.</aside>
 </section>
 
 <!-- ============================================================ 18 · THANKS -->

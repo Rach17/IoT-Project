@@ -23,7 +23,8 @@ Reveal.initialize({
   center: false,
   controls: false,
   progress: true,
-  hash: true,
+  // #/n deep links only where the deck is served locally; hosted viewers keep their own hash.
+  hash: ["localhost", "127.0.0.1"].includes(location.hostname),
   transition: "fade",
   transitionSpeed: "fast",
   backgroundTransition: "fade",

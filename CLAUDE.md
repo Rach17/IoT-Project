@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-University IoT module project (5 people, 5 days): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, 10 min, 2 min per speaker). A live demo is optional.
+University IoT module project (5 people): simulated water-quality sensors → cloud backends → dashboards and alarms, built several ways and compared. Graded deliverables are a report (Typst, English, ~20 pages) and a talk (reveal.js, English, 10 min, 2 min per speaker). A live demo is optional.
 
 - Vocabulary: `GLOSSARY.md`. Use its terms in code, docs, report and slides (Reading, not "measurement"; Alarm, not "alert"; Telemetry Message, not "frame").
 - Decisions: `docs/adr/`. 0001 covers the comparison matrix and the all-local emulated network; 0002 covers how latency is measured; 0003 covers the shared contract rules; 0004 covers how the network is emulated; 0005 covers how a Station paces its sends; 0006 covers how the Trend Alarm slope is computed; 0007 covers where ThingsBoard keeps the thresholds; 0008 covers how ThingsBoard raises Alarms; 0009 covers how Grafana's Alarm rules are generated.
@@ -105,4 +105,4 @@ Each run sends 300 messages at 5 msg/s from 1 station with the nominal scenario,
 
 ## Team split
 
-P1 simulator and network emulation · P2 ThingsBoard · P3 Custom backend · P4 Custom dashboard and TIG · P5 bench, report and slides integration. Schedule: D1 contracts and Compose skeleton, D2–D3 build (integration freeze end of D3), D4 measurement campaign and screenshots, D5 report, slides and rehearsal. Work goes on feature branches with PRs reviewed by one other person; `main` must always come up with `docker compose up`.
+P1 simulator and network emulation · P2 ThingsBoard · P3 Custom backend · P4 Custom dashboard and TIG · P5 bench, report and slides integration. Work goes on feature branches with PRs reviewed by one other person; `main` must always come up with `docker compose up`.

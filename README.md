@@ -8,7 +8,7 @@ Simulated water-quality **Stations** send **Telemetry Messages** (temperature, p
 
 Each Backend stores the Readings, displays them and raises **Alarms**. We send over MQTT and HTTP, under emulated network conditions, and compare the pipelines on latency, loss, bandwidth and resource use.
 
-This is a university IoT module project: 5 people, 5 days. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, about 15 minutes).
+This is a university IoT module project: 5 people. The graded deliverables are a report (Typst, about 20 pages) and a talk (reveal.js, 10 minutes).
 
 > **Status:** the design is settled and all three Backends work. The simulator sends Telemetry Messages over MQTT and HTTP, from the host or from its container under an emulated Network Profile. ThingsBoard (once provisioned), TIG and the Custom Backend each store them, raise Threshold and Trend Alarms, and show a dashboard. The Custom Backend also broadcasts what it stores over WebSocket. The bench measures latency, loss, bytes per message and Backend CPU and RAM, runs the whole experiment matrix and draws the charts. The architecture diagrams are rendered. The report and the slides are still to do. Each step has a GitHub issue.
 
@@ -20,7 +20,7 @@ This is a university IoT module project: 5 people, 5 days. The graded deliverabl
 | [`docs/adr/`](docs/adr/) | Decisions already taken, and why. Don't reopen one without writing a new ADR. |
 | [`CLAUDE.md`](CLAUDE.md) | The full technical contract: message format, thresholds, Alarm rules, experiment protocol. |
 
-Words to get right from day one:
+Words to get right:
 
 | Use | Not |
 |---|---|
@@ -199,19 +199,10 @@ Each package keeps its code in `<package>/src/<module>/`. A package that needs t
 
 `contracts/` belongs to everyone. A change there affects every component, so tag every owner it touches on the PR.
 
-**Schedule:**
-
-| Day | Work |
-|---|---|
-| D1 | Contracts and Compose skeleton |
-| D2–D3 | Build. The integration freeze is at the end of D3. |
-| D4 | Measurement campaign and screenshots |
-| D5 | Report, slides and rehearsal |
-
 ## How to contribute
 
 1. **Branch from an up-to-date `main`.** Name the branch after the kind of change: `feat/simulator-mqtt`, `fix/alarm-clearing`, `docs/adr-0003`, `chore/ci`.
-2. **Keep PRs small.** One topic per PR, mergeable within the day. A PR that is half-done but working beats a perfect one on D3.
+2. **Keep PRs small.** One topic per PR, small enough to review quickly. A PR that is half-done but working beats a perfect one that is late.
 3. **Before pushing,** run `uv run ruff format`, then `uv run ruff check` and `uv run pytest`. CI runs the same checks.
 4. **Open a PR, and get one review from another person.** Say what changed, why, and how you tested it.
 5. **`main` must always work.** After your merge, `uv sync && uv run pytest` must pass, and so must `docker compose up`. If you break `main`, fixing it comes before anything else.

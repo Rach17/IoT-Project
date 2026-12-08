@@ -4,7 +4,7 @@
 
 == What we built
 
-In five days, a team of five built a complete IoT chain from simulated device to cloud dashboard,
+A team of five built a complete IoT chain from simulated device to cloud dashboard,
 three times. Simulated Stations with realistic Sensors play scripted Scenarios and send over MQTT
 or HTTP through an emulated cellular link. Three Backends, a ready-made platform, our own service
 and an open-source time-series stack, store every Reading, display it and raise the same Threshold
@@ -14,7 +14,7 @@ cases. A bench measures every Pipeline without a human in the loop.
 == What we learned
 
 - *A contract first makes parallel work possible.* Writing the message, the thresholds and the
-  Alarm rules on day one, as code and as shared test cases, let five people build in three tools and
+  Alarm rules first, as code and as shared test cases, let five people build in three tools and
   still raise the same Alarms. Most of our ADRs record where a tool's behaviour collided with that
   contract and how we kept it.
 - *The Backend decides latency on a good link; the network decides it on a bad one.* From 8 ms to

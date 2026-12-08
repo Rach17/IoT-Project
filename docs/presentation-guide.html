@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation guide · Sensor to cloud</title>
+<meta name="claude:search" content="A guide for a ten-minute talk in five interchangeable parts on water-quality monitoring with simulated IoT sensors and three cloud Backends. It shows the running order as a timed strip, then for each part the slides, what is on screen, a spoken script, numbers to remember, the hand-over line and likely questions with answers. Also a project primer, a glossary and a rehearsal timer, like a theatre prompt book or run sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm working document for teammates, clear and complete, no hype.
+   IDEA: a theatre prompt book: the running order up top, then each actor's cue sheet.
+   PICTURE: the ten-minute tape, five coloured segments with each slide as a numbered square.
+   COLOUR and TYPE: the talk's own cobalt #1734CE, near-black and white; Archivo Expanded titles, DM Sans text.
+   LAYOUT: blue band with the tape, section links, primer, five part sheets, Q&A, glossary. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1024);--ink:light-dark(#16182b,#e8eaf6);--muted:light-dark(#5d6178,#a3a8c3);
+  --blue:#1734ce;--acc:light-dark(#1734ce,#8da0ff);--soft:light-dark(#eef0fb,#181b38);--line:light-dark(#d9ddf0,#2a2e52);
+  --card:light-dark(#ffffff,#13162f);
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--sans:"DM Sans","Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+h1,h2,.disp{font-family:var(--display);font-stretch:125%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px);color:var(--acc);margin-bottom:14px}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.hero{background:var(--blue);color:#fff}
+.hero p{color:rgba(255,255,255,.86)}
+.hero a{color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 30px}
+.pill{display:inline-flex;align-items:center;min-height:36px;padding:4px 16px;border-radius:30px;border:1.5px solid currentColor;font-weight:700;font-size:15px;background:rgba(255,255,255,.1);white-space:nowrap}
+/* the tape */
+.tape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg{display:block;text-decoration:none;color:#fff;border-top:3px solid #fff;padding:12px 4px 0}
+.seg:hover .sq,.seg:focus-visible .sq{background:#fff;color:var(--blue)}
+.seg:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.time{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:13px;opacity:.8}
+.who{font-weight:700;font-size:17px;margin-top:4px}
+.what{font-size:14px;opacity:.82;line-height:1.35;margin-top:2px}
+.sqs{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.sq{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid #fff;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:11px;transition:background .2s}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;padding:8px 12px;border-radius:20px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--soft);color:var(--acc)}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--soft)}
+.tw{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box h3{margin-top:0}
+ul,ol{padding-left:22px;margin:0 0 12px}li{margin:4px 0;max-width:72ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+/* part sheets */
+.sheet{border-top:1px solid var(--line)}
+.shead{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:var(--blue);color:#fff;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:26px;flex:none}
+.stitle{display:flex;gap:18px;align-items:center}
+.stitle .sub{color:var(--muted);font-size:15px;margin-top:6px}
+.timer{display:flex;align-items:center;gap:12px}
+.timer output{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:24px;min-width:4.2ch;font-variant-numeric:tabular-nums}
+.timer output.over{color:#d23b3b}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:24px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button:hover{background:var(--soft)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.slide{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 22px;padding:18px 0;border-top:1px dashed var(--line)}
+.slide .num{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:13px;color:var(--acc)}
+.slide .num b{display:block;font-family:var(--sans);font-stretch:normal;font-size:15px;color:var(--ink);margin-top:4px;font-weight:700}
+.slide .num span{display:block;font-family:var(--sans);font-stretch:normal;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.screen{color:var(--muted);font-size:15px;margin-bottom:6px}
+.say{border-left:3px solid var(--acc);padding:2px 0 2px 16px;font-size:17px;max-width:72ch}
+.say p{margin-bottom:8px}
+.cue{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);background:var(--soft);border-radius:10px;padding:1px 8px;margin-left:4px}
+.hand{margin-top:16px;padding:14px 18px;background:var(--soft);border-radius:12px}
+.hand b{color:var(--acc)}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;list-style-position:outside;margin-left:18px}
+details p{margin:10px 0 0 18px}
+dl{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 22px;margin:0}
+dt{font-weight:700}dd{margin:0;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.hero .note{color:rgba(255,255,255,.75)}
+@media(max-width:760px){.tape{grid-template-columns:minmax(0,1fr)}.seg{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0 12px}.seg .sqs{grid-column:2}
+  .slide{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <h1>Presentation guide: who presents what, slide by slide</h1>
+    <p style="margin-top:16px;font-size:18px">Our IoT talk is ten minutes in five parts, P1 to P5, two minutes each. This guide lets any member, even one who never saw the code, learn a part and present it. Read the primer once, then the sheet of the part you take.</p>
+    <div class="meta">
+      <span class="pill">10 min · 20 slides</span><span class="pill">5 parts × 2 min</span><span class="pill">English</span>
+      <a class="pill" href="https://claude.ai/artifact/2qbDE5PC7BLHeUi3F3qMv4">Open the slides</a>
+    </div>
+    <nav class="tape" aria-label="Running order">
+      <a class="seg" href="#p1"><div class="time">0:00 – 2:00</div><div class="who">P1</div><div class="what">The problem and the chain</div>
+        <div class="sqs"><span class="sq">000</span><span class="sq">001</span><span class="sq">002</span><span class="sq">003</span><span class="sq">004</span></div></a>
+      <a class="seg" href="#p2"><div class="time">2:00 – 4:00</div><div class="who">P2</div><div class="what">Contract, devices, network</div>
+        <div class="sqs"><span class="sq">005</span><span class="sq">006</span><span class="sq">007</span></div></a>
+      <a class="seg" href="#p3"><div class="time">4:00 – 6:00</div><div class="who">P3</div><div class="what">ThingsBoard and Custom</div>
+        <div class="sqs"><span class="sq">008</span><span class="sq">009</span><span class="sq">010</span></div></a>
+      <a class="seg" href="#p4"><div class="time">6:00 – 8:00</div><div class="who">P4</div><div class="what">TIG, method, latency</div>
+        <div class="sqs"><span class="sq">011</span><span class="sq">012</span><span class="sq">013</span></div></a>
+      <a class="seg" href="#p5"><div class="time">8:00 – 10:00</div><div class="who">P5</div><div class="what">Results and verdict</div>
+        <div class="sqs"><span class="sq">014</span><span class="sq">015</span><span class="sq">016</span><span class="sq">017</span><span class="sq">018</span><span class="sq">019</span></div></a>
+    </nav>
+    <p class="note" style="margin-top:22px">P1 to P5 are parts, not people. Any member can take any part, and two members can swap parts at any moment, even just before the talk: each sheet is complete on its own, and no hand-over line names anyone. The number on each square is the one shown at the top right of the slide.</p>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#prepare">How to prepare</a><a href="#primer">The project in 5 minutes</a><a href="#p1">P1</a><a href="#p2">P2</a><a href="#p3">P3</a><a href="#p4">P4</a><a href="#p5">P5</a><a href="#qa">Questions</a><a href="#words">Words to use</a><a href="#talk">During the talk</a>
+</nav>
+
+<section class="band" id="prepare">
+  <div class="wrap">
+    <h2>How to prepare</h2>
+    <div class="grid2">
+      <div class="box"><h3>15 minutes</h3><p>Read the primer below, then your part's script out loud twice with the timer. Learn the three numbers in your "Remember" list. That is enough to present.</p></div>
+      <div class="box"><h3>1 hour</h3><p>Add the likely questions for your part and the general questions at the end. Click through the whole deck once so you know what comes before and after you.</p></div>
+      <div class="box"><h3>A few hours</h3><p>Read the report chapter for your part (named on your sheet) and rehearse the full ten minutes with the team, hand-overs included. Say the script in your own words: do not read it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="primer">
+  <div class="wrap">
+    <h2>The project in 5 minutes</h2>
+    <p><b>The assignment.</b> Our course topic is "From IoT device simulation to cloud application", applied to "water-quality monitoring with simulated sensors and a cloud dashboard". It builds on course chapter 3 (IoT architecture and protocols) and chapter 4 (designing an IoT system).</p>
+    <p><b>What we did.</b> We simulated water-quality Stations and sent their data to the cloud side, which stores it, shows it on a dashboard and raises Alarms. We built that cloud side <b>three times</b>, in three styles, and measured all three the same way, so the talk is a comparison.</p>
+    <div class="grid2" style="margin:20px 0">
+      <div class="box"><h3>The chain</h3><ol>
+        <li><b>Stations</b> (simulated sensors) send a Telemetry Message 5 times per second.</li>
+        <li>Over <b>MQTT</b> or <b>HTTP</b>, through an emulated network: ideal, 4G or degraded.</li>
+        <li>Into one <b>Backend</b> at a time, which stores, shows and raises Alarms.</li>
+        <li>A <b>bench</b> outside measures latency, loss, bytes and CPU/RAM.</li></ol></div>
+      <div class="box"><h3>The three Backends</h3><ul>
+        <li><b>ThingsBoard</b>: a ready-made IoT platform we <i>configured</i>.</li>
+        <li><b>Custom</b>: our own service (FastAPI + PostgreSQL + WebSocket + web page), <i>written</i>.</li>
+        <li><b>TIG</b>: Telegraf + InfluxDB + Grafana, open-source parts <i>assembled</i>.</li></ul>
+        <p class="note">All three take the same messages and raise the same Alarms, because they follow one shared contract.</p></div>
+    </div>
+    <h3>The rules the Alarms follow</h3>
+    <div class="tw">
+    <table class="stack">
+      <thead><tr><th>Parameter</th><th>Compliant</th><th>Warning</th><th>Critical</th><th>Trend Alarm if faster than</th></tr></thead>
+      <tbody>
+        <tr><td>Temperature (°C)</td><td class="nw">15–25</td><td class="nw">10–15 or 25–30</td><td class="nw">&lt;10 or &gt;30</td><td class="nw">2 °C per hour</td></tr>
+        <tr><td>pH (acidity)</td><td class="nw">6.5–8.5</td><td class="nw">6.0–6.5 or 8.5–9.0</td><td class="nw">&lt;6.0 or &gt;9.0</td><td class="nw">0.5 per hour</td></tr>
+        <tr><td>Turbidity (NTU, cloudiness)</td><td class="nw">≤ 5</td><td class="nw">5–50</td><td class="nw">&gt; 50</td><td class="nw">20 NTU per hour</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px">A <b>Threshold Alarm</b> opens when a value leaves Compliant; its Severity moves up and down inside the same Alarm, which clears when the value is Compliant again. A <b>Trend Alarm</b> (always Warning) opens when the value changes too fast over a 15-minute window, even while still Compliant. A value exactly on a threshold gets the milder Severity.</p>
+    <h3>The headline results</h3>
+    <div class="tw">
+    <table class="stack">
+      <thead><tr><th>Result</th><th>Custom</th><th>ThingsBoard</th><th>TIG</th></tr></thead>
+      <tbody>
+        <tr><td>Median latency, ideal network, MQTT QoS 1</td><td class="n">8 ms</td><td class="n">63 ms</td><td class="n">≈ 600 ms</td></tr>
+        <tr><td>RAM for one Station</td><td class="n">76 MiB</td><td class="n">1.5 GiB</td><td class="n">525 MiB</td></tr>
+        <tr><td>At 50 Stations</td><td>fastest over HTTP; MQTT saturates (3.6 s, 4 % lost)</td><td>holds latency, 3–4 cores</td><td>holds latency, up to 3.7 cores</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px">Across every Backend: <b>zero messages lost</b> in single-Station runs, even with 5 % packet loss, because TCP resends; and <b>MQTT uses up to 5× fewer bytes</b> than HTTP. In total: 144 measured runs, run by one command, plus 374 unit tests.</p>
+  </div>
+</section>
+
+<!-- ======================================================= P1 -->
+<section class="band sheet" id="p1">
+  <div class="wrap">
+    <div class="shead">
+      <div class="stitle"><span class="badge">P1</span><div><h2 style="margin:0">P1 · the problem and the chain</h2><div class="sub">Slides 000–004 · 0:00 to 2:00 · report chapters 1–2</div></div></div>
+      <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
+    </div>
+    <p><b>Your job:</b> open the talk, make the jury care about the problem, and show the whole chain so the others can zoom in on its parts.</p>
+    <div class="grid2" style="margin:16px 0 8px">
+      <div class="box"><h3>Remember</h3><ul><li>Three Parameters: temperature, pH, turbidity.</li><li>Two kinds of Alarm: Threshold (out of range) and Trend (changing too fast).</li><li>Five-layer model: perception and transport are shared; processing and application are built three times.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>Turbidity</b>: how cloudy the water is, in NTU; rain washing soil into a river raises it.</li><li><b>Station</b>: one monitoring point with one sensor per Parameter.</li><li><b>Backend</b>: the cloud side: storage, dashboard, Alarms.</li></ul></div>
+    </div>
+
+    <div class="slide"><div class="num">000 · 15 s<b>Cover</b><span>blue, title centred</span></div><div>
+      <div class="screen">Shows: "Sensor to cloud / Water quality", the topic, the five names.</div>
+      <div class="say"><p>"Good morning. We are the five people on this slide. Our topic is <i>from IoT device simulation to cloud application</i>, applied to water-quality monitoring. We did not build it once. We built it three times, and we measured all three."</p></div></div></div>
+
+    <div class="slide"><div class="num">001 · 20 s<b>The question</b><span>dark slide, three pills</span></div><div>
+      <div class="screen">Shows: "One chain built three ways" with ThingsBoard, Custom, TIG.</div>
+      <div class="say"><p>"Every IoT team meets the same question: once sensors send data, where does it go? You can take a ready-made platform, write your own service, or assemble open-source parts. We did all three on the same chain, so the comparison is fair."</p></div></div></div>
+
+    <div class="slide"><div class="num">002 · 30 s<b>Three Parameters</b><span>three circles</span></div><div>
+      <div class="screen">Shows: °C Temperature, pH Acidity, NTU Turbidity with their Compliant ranges; two pills for the Alarm kinds.</div>
+      <div class="say"><p>"A water-quality Station watches three Parameters: temperature, pH, and turbidity, which is how cloudy the water is. Each has a Compliant range, then Warning, then Critical. The system raises two kinds of Alarm: a <b>Threshold Alarm</b> when a value leaves its range, and a <b>Trend Alarm</b> when it changes too fast, even while it is still in range."</p></div></div></div>
+
+    <div class="slide"><div class="num">003 · 25 s<b>Storm runoff</b><span>blue, turbidity curve</span></div><div>
+      <div class="screen">Shows: one Scenario, turbidity from 2 to 82 NTU, and the Alarms under the curve.</div>
+      <div class="say"><p>"Here is one of our Scenarios: runoff after heavy rain. Turbidity rises from 2 to 82 in five minutes, then falls back over 45. The Threshold Alarm goes Warning, Critical, Warning again, then clears: <b>one Alarm whose Severity moves</b>. The fast rise and the slow fall each open a Trend Alarm."</p></div></div></div>
+
+    <div class="slide"><div class="num">004 · 30 s<b>The chain</b><span>white, full diagram</span></div><div>
+      <div class="screen">Shows: Stations → network → Backend → dashboard, with the bench measuring; the course's 5-layer names.</div>
+      <div class="say"><p>"This is the whole chain on the course's five-layer model. Perception: simulated Stations. Transport: MQTT or HTTP through an emulated network. Processing and application: one of three Backends, swapped in turn. And outside, a bench that measures every run. The lower layers are shared; the upper layers are what we built three times."</p></div>
+      <div class="hand"><b>Hand over:</b> "To build the same thing three times with five people, we needed one rule first: the contract."</div></div></div>
+
+    <h3>Likely questions</h3>
+    <details><summary>Why simulate sensors instead of using real ones?</summary><p>Repeatability and scale. A seeded simulation sends exactly the same Readings in every run, can play a storm on demand, and can run 50 Stations at once. The Sensors are still realistic: noise, resolution and range like real probes (temperature behaves like a DS18B20).</p></details>
+    <details><summary>Why is a Trend Alarm needed if we have thresholds?</summary><p>A slow drift is still Compliant until it is too late. A river warming 4 °C per hour is fine at 22 °C but heading for trouble; the Trend Alarm warns early.</p></details>
+    <details><summary>Where is this in the course?</summary><p>Chapter 3's layered architecture (we use the five-layer model) and protocols (MQTT, HTTP); chapter 4's seven components and ten design steps, which the report maps one by one.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================= P2 -->
+<section class="band sheet alt" id="p2">
+  <div class="wrap">
+    <div class="shead">
+      <div class="stitle"><span class="badge">P2</span><div><h2 style="margin:0">P2 · contract, devices, network</h2><div class="sub">Slides 005–007 · 2:00 to 4:00 · report chapters 3–4</div></div></div>
+      <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
+    </div>
+    <p><b>Your job:</b> explain how we kept five people building the same thing, how the simulated devices behave, and the network conditions every result is measured under.</p>
+    <div class="grid2" style="margin:16px 0 8px">
+      <div class="box"><h3>Remember</h3><ul><li>Telemetry Message: <code>station_id</code>, <code>seq</code> (counts loss), <code>ts</code> (measures latency), and one Reading per Parameter.</li><li>5 messages per second per Station, one connection each.</li><li>Profiles: ideal; 4G 50 ms ±10, 0.5 % loss; degraded 200 ms, 5 % loss.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>MQTT</b>: publish/subscribe through a broker, one open connection. QoS 0 = at most once, no acknowledgement; QoS 1 = at least once, waits for a PUBACK.</li><li><b>HTTP keep-alive</b>: many requests on one TCP connection; <b>new connection</b>: a TCP handshake for every message.</li><li><b>tc netem</b>: Linux tool that adds delay and loss to packets.</li></ul></div>
+    </div>
+
+    <div class="slide"><div class="num">005 · 40 s<b>Contract first</b><span>blue, "01" square, message</span></div><div>
+      <div class="screen">Shows: "First the contract, then the code." and the JSON Telemetry Message.</div>
+      <div class="say"><p>"Five people, three tools. If everyone starts coding at once, you get three systems that disagree. So before any code we wrote the <b>contract</b>: the Telemetry Message you see here, the thresholds, and the Alarm rules. <code>seq</code> numbers the messages so we can count loss; <code>ts</code> is the send time so we can measure latency. The contract is a Python package every part depends on, plus a shared file of test cases, and every Backend is tested against the same file."</p></div></div></div>
+
+    <div class="slide"><div class="num">006 · 40 s<b>Device simulation</b><span>white, list + circles</span></div><div>
+      <div class="screen">Shows: three list items that appear one by one, circles "±0.05", "×60", "50", Scenario pills.</div>
+      <div class="say"><p>"Our Stations are simulated, but behave like real sensors. <span class="cue">→ click</span> Each Sensor adds noise, rounds to its resolution and stays in its range: temperature behaves like a DS18B20 probe, ±0.05 °C. <span class="cue">→ click</span> Scenarios script the water: nominal, a turbidity spike, a warm acidic drift. They are seeded, so every run sends exactly the same Readings, and can play 60 times faster for a demo. <span class="cue">→ click</span> Each Station sends 5 messages per second on one connection, and the load test goes up to 50 Stations."</p></div>
+      <p class="note" style="margin-top:8px">This slide has three reveal steps: press the right arrow three times before moving on.</p></div></div>
+
+    <div class="slide"><div class="num">007 · 40 s<b>Three networks</b><span>blue, three circles, four pills</span></div><div>
+      <div class="screen">Shows: Ideal, 4G, Degraded circles; pills MQTT QoS 0, QoS 1, HTTP keep-alive, HTTP new connection.</div>
+      <div class="say"><p>"A Station in a river is usually on cellular, but on one laptop every link is perfect. So we emulate the network with Linux <b>tc netem</b>, inside the Station's container, on the uplink. Three Network Profiles: ideal; 4G, 50 milliseconds and half a percent loss; degraded, 200 milliseconds and 5 % loss. And four ways to send: MQTT QoS 0 and 1, HTTP with keep-alive, and HTTP opening a new connection per message."</p></div>
+      <div class="hand"><b>Hand over:</b> "Those messages arrive at a Backend, and we built three of them."</div></div></div>
+
+    <h3>Likely questions</h3>
+    <details><summary>Why impair only the uplink?</summary><p>Impairing the return path needs a second emulation point on the Backend side, which would also slow the Backend's internal traffic. It is a stated limit: replies are not delayed, which slightly favours protocols that wait for acknowledgements.</p></details>
+    <details><summary>Why no TLS?</summary><p>TLS would add the same handshake cost to every Pipeline and blur the protocol comparison. It is listed as future work.</p></details>
+    <details><summary>Why not CoAP?</summary><p>We compared the two application protocols most used to reach a cloud Backend and accepted by all three of ours. CoAP over UDP would be an interesting addition.</p></details>
+    <details><summary>Does a slow network make the Station skip or resend?</summary><p>No. The simulator never skips or resends: every run sends the same count. HTTP waits for each response; MQTT does not. The timestamp is taken just before the real send, so waiting is not counted as latency.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================= P3 -->
+<section class="band sheet" id="p3">
+  <div class="wrap">
+    <div class="shead">
+      <div class="stitle"><span class="badge">P3</span><div><h2 style="margin:0">P3 · ThingsBoard and Custom</h2><div class="sub">Slides 008–010 · 4:00 to 6:00 · report chapter 5</div></div></div>
+      <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
+    </div>
+    <p><b>Your job:</b> introduce the three Backend styles, then show two of them: the platform we configured and the service we wrote. Point at the screenshot on the right while you talk about the pipeline on the left.</p>
+    <div class="grid2" style="margin:16px 0 8px">
+      <div class="box"><h3>Remember</h3><ul><li>Configured (ThingsBoard), written (Custom), assembled (TIG).</li><li>ThingsBoard's new alarm fields never lower Severity, so Threshold Alarms live in a rule chain.</li><li>Custom pushes every stored message over a WebSocket: that is where latency is measured.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>Rule chain</b>: ThingsBoard's visual pipeline of processing steps for incoming data.</li><li><b>Calculated field</b>: a ThingsBoard value computed from telemetry; we use it for the Trend slope.</li><li><b>WebSocket</b>: an open two-way connection the server uses to push data without polling.</li></ul></div>
+    </div>
+
+    <div class="slide"><div class="num">008 · 20 s<b>Three Backends</b><span>dark, three pills</span></div><div>
+      <div class="screen">Shows: "Three Backends": ThingsBoard configured, Custom written, TIG assembled.</div>
+      <div class="say"><p>"Same contract, same Alarms, three styles. ThingsBoard is <b>configured</b> inside a platform. Custom is <b>written</b> by us. TIG is <b>assembled</b> from open-source parts. All three accept MQTT and HTTP, store every Reading, show a dashboard and raise the same Alarms."</p></div></div></div>
+
+    <div class="slide"><div class="num">009 · 50 s<b>ThingsBoard</b><span>pipeline left, dashboard right</span></div><div>
+      <div class="screen">Shows: vertical pipeline (Station → Transport → Rule chain → Calc. fields → PostgreSQL → Dashboard) inside one platform; the ThingsBoard dashboard.</div>
+      <div class="say"><p>"ThingsBoard is a complete IoT platform: devices, transport, rule engine, storage, alarms and dashboards. Our work is configuration written as code: one provisioning script creates 50 devices and installs everything else. The platform fought our contract once: its new alarm fields <b>never lower an Alarm's Severity</b>, so a Critical could never go back to Warning. So Threshold Alarms live in a rule chain with a small script, and Trend Alarms in calculated fields that compute the slope. On the right, the dashboard, with a form to change thresholds live."</p></div></div></div>
+
+    <div class="slide"><div class="num">010 · 50 s<b>Custom</b><span>pipeline left, dashboard right</span></div><div>
+      <div class="screen">Shows: Station → Mosquitto → FastAPI → PostgreSQL → WebSocket → Dashboard; our own dashboard with charts and the Alarms table.</div>
+      <div class="say"><p>"Custom is our own Backend. FastAPI takes HTTP posts and MQTT messages, checks each one with the shared contract, stores it once in PostgreSQL, and pushes it over a <b>WebSocket</b> to the dashboard and to our latency bench. An in-memory engine raises the Alarms. The dashboard is plain HTML and JavaScript. Every behaviour is ours: that is its strength, and, as the load test will show, its risk."</p></div>
+      <div class="hand"><b>Hand over:</b> "The third Backend is the classic open-source monitoring stack."</div></div></div>
+
+    <h3>Likely questions</h3>
+    <details><summary>Why are ThingsBoard's thresholds stored on a Customer?</summary><p>A tenant administrator cannot write the tenant's own attributes in ThingsBoard 4.3 (HTTP 403). So the thresholds are attributes of the "Water quality" Customer that owns every Station, editable from the dashboard form (ADR 0007).</p></details>
+    <details><summary>How does Custom avoid storing a resent message twice?</summary><p>Its table key is (station_id, ts, seq), so a QoS 1 message delivered twice is stored once.</p></details>
+    <details><summary>Does the dashboard compute Severity itself?</summary><p>No. It asks the Backend for Alarms every second and shows their Severity, so there is one source of truth.</p></details>
+    <details><summary>How much code did each take?</summary><p>Custom: about 840 lines of Python plus 700 of dashboard. ThingsBoard: 443 lines of Python plus exported rule chain and dashboard. TIG: 381 lines of Python plus 78 of Telegraf configuration. The shared contract is 325 lines.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================= P4 -->
+<section class="band sheet alt" id="p4">
+  <div class="wrap">
+    <div class="shead">
+      <div class="stitle"><span class="badge">P4</span><div><h2 style="margin:0">P4 · TIG, method, latency</h2><div class="sub">Slides 011–013 · 6:00 to 8:00 · report chapters 5–7</div></div></div>
+      <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
+    </div>
+    <p><b>Your job:</b> present the third Backend, explain how we measured fairly, and give the first result. You are the bridge from "what we built" to "what we found".</p>
+    <div class="grid2" style="margin:16px 0 8px">
+      <div class="box"><h3>Remember</h3><ul><li>144 runs: 108 in the matrix (3 × 4 × 3 × 3) + 36 in the load test.</li><li>Latency = arrival at a subscriber − <code>ts</code>, on one clock.</li><li>8 ms / 63 ms / ≈ 600 ms; TIG's 600 is Telegraf's 1 s batching.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>Time-series database</b> (InfluxDB): stores values indexed by time; windowed aggregates are cheap.</li><li><b>Flux</b>: InfluxDB's query language, used by Grafana's Alarm rules.</li><li><b>p50 / p95</b>: median; the value 95 % of latencies stay under.</li></ul></div>
+    </div>
+
+    <div class="slide"><div class="num">011 · 40 s<b>TIG</b><span>pipeline left, Grafana right</span></div><div>
+      <div class="screen">Shows: Station → Mosquitto → Telegraf → InfluxDB → Flux rules → Grafana; the dark Grafana dashboard.</div>
+      <div class="say"><p>"TIG is Telegraf, InfluxDB and Grafana, the classic open-source monitoring stack. Telegraf reads MQTT and HTTP and writes into InfluxDB, a time-series database, <b>batching every second</b>. Grafana draws the dashboard and runs the Alarm rules. Grafana cannot read our thresholds file, so a small generator writes its rules from it, and a test fails if they are out of date. Our slope in Flux matches the Python reference to twelve decimals."</p></div></div></div>
+
+    <div class="slide"><div class="num">012 · 40 s<b>144 runs</b><span>blue, matrix</span></div><div>
+      <div class="screen">Shows: "144 runs. None by hand." and the matrix of conditions; pills for the four metrics.</div>
+      <div class="say"><p>"To compare fairly we ran every combination: 3 Backends, 4 ways to send, 3 networks, 3 repetitions, plus a load test with 10 and 50 Stations: 144 runs from one command. Each run sends 300 messages at 5 per second. <b>Latency</b> is measured on one clock, from the Reading's timestamp to its arrival back at a subscriber, so no clock sync is needed. <b>Loss</b> is what was sent minus what the Backend actually holds. Bytes come from a packet capture, CPU and RAM from Docker."</p></div></div></div>
+
+    <div class="slide"><div class="num">013 · 40 s<b>Latency</b><span>three big numbers + chart</span></div><div>
+      <div class="screen">Shows: 8 ms Custom, 63 ms ThingsBoard, 600 ms TIG; bar chart per Network Profile.</div>
+      <div class="say"><p>"First result. On a good network the Backend is the whole story: <b>8 ms</b> for Custom, <b>63</b> for ThingsBoard, about <b>600</b> for TIG, and that is not slowness: Telegraf waits up to a second to batch. Add 4G and everyone pays about 50 ms more. On the degraded link everyone pays about 200, and the gap between Custom and ThingsBoard shrinks to about 60. On a bad link, the network matters more than the Backend."</p></div>
+      <div class="hand"><b>Hand over:</b> "And what happens to the packets the network loses?"</div></div></div>
+
+    <h3>Likely questions</h3>
+    <details><summary>Is TIG's latency unfair?</summary><p>It is observed differently: Grafana has no push feed, so the bench polls InfluxDB every 100 ms, and the one-second flush is a default setting, not a limit of the stack. We say so in the report.</p></details>
+    <details><summary>Running on one laptop is not the cloud, is it?</summary><p>The same Docker Compose services would run unchanged on a cloud virtual machine. Local runs give repeatable conditions at no cost (ADR 0001); the network is emulated instead of real. Absolute numbers depend on the machine; the comparisons are what we rely on.</p></details>
+    <details><summary>Three repetitions is not many.</summary><p>Right: they give a mean, not a confidence interval. Differences of a few milliseconds should not be over-read; the differences we present are tens to hundreds of milliseconds.</p></details>
+  </div>
+</section>
+
+<!-- ======================================================= P5 -->
+<section class="band sheet" id="p5">
+  <div class="wrap">
+    <div class="shead">
+      <div class="stitle"><span class="badge">P5</span><div><h2 style="margin:0">P5 · results and verdict</h2><div class="sub">Slides 014–019 · 8:00 to 10:00 · report chapters 7–8</div></div></div>
+      <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
+    </div>
+    <p><b>Your job:</b> deliver the remaining results quickly, one number per slide, then close with the verdict and open the questions. Keep each slide short: this part has six.</p>
+    <div class="grid2" style="margin:16px 0 8px">
+      <div class="box"><h3>Remember</h3><ul><li>5 % packet loss → 0 messages lost: TCP resends, loss becomes latency.</li><li>Bytes: MQTT ≈ 255–330, HTTP 700–1460 per message.</li><li>RAM: 76 MiB vs 1.5 GiB. At 50 Stations Custom over MQTT reaches 3.6 s and 4 % loss.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>TCP retransmission</b>: TCP resends a lost segment after a timeout; the data arrives, late.</li><li><b>Load test</b>: 1, 10 and 50 Stations on the ideal network, MQTT QoS 1 and HTTP keep-alive.</li></ul></div>
+    </div>
+
+    <div class="slide"><div class="num">014 · 25 s<b>Loss</b><span>blue, "02" square</span></div><div>
+      <div class="screen">Shows: "5 % packet loss → 0 messages lost".</div>
+      <div class="say"><p>"Our most surprising result: with 5 % of packets lost, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as <b>latency in the tail</b>, not as missing data. The worst tail is HTTP with a new connection per message, 1.4 to 1.8 seconds at the 95th percentile, because every handshake crosses the bad link."</p></div></div></div>
+
+    <div class="slide"><div class="num">015 · 20 s<b>Bytes</b><span>bar chart</span></div><div>
+      <div class="screen">Shows: "MQTT: up to 5× fewer bytes" and bytes per message per variant.</div>
+      <div class="say"><p>"The protocol decides the traffic. MQTT QoS 0: about 255 bytes per message. HTTP keep-alive: 700. A new connection each time: 1200 to 1460. At 5 messages per second on a metered cellular plan, that is <b>110 MB a day against 520</b>."</p></div></div></div>
+
+    <div class="slide"><div class="num">016 · 20 s<b>Resources</b><span>horizontal bars</span></div><div>
+      <div class="screen">Shows: "1.5 GiB against 76 MiB", RAM and CPU per Backend.</div>
+      <div class="say"><p>"The bill. For one Station, ThingsBoard needs <b>1.5 GiB</b> and a third of a core. TIG needs half a GiB. Our Custom Backend: <b>76 MiB</b> and under 5 % of a core. A platform carries every feature it offers, used or not."</p></div></div></div>
+
+    <div class="slide"><div class="num">017 · 30 s<b>Load test</b><span>two charts, two pills</span></div><div>
+      <div class="screen">Shows: "50 Stations, 250 msg/s", 95th-percentile latency and CPU charts.</div>
+      <div class="say"><p>"At 50 Stations, 250 messages per second, the platforms keep their latency but burn <b>three to four CPU cores</b>. Custom stays fastest over HTTP, but its MQTT consumer handles one message at a time and falls behind: <b>3.6 seconds</b> median and 4 % lost. That is the price of writing it ourselves, and the fix is known: insert in batches or add workers."</p></div></div></div>
+
+    <div class="slide"><div class="num">018 · 20 s<b>Verdict</b><span>white, big blue circle</span></div><div>
+      <div class="screen">Shows: "No stack wins everywhere." and three circles with each Backend's strength and cost.</div>
+      <div class="say"><p>"So which one? <b>No stack wins everywhere.</b> ThingsBoard if you want devices, users and alarms out of the box and can pay in memory. TIG if dashboards come first and a second of delay does not matter. Custom for tight latency or small hardware, if you accept building every piece. And on any of them: send with MQTT over one connection."</p></div></div></div>
+
+    <div class="slide"><div class="num">019 · 5 s<b>Thanks</b><span>dark, names</span></div><div>
+      <div class="screen">Shows: "Thanks", "Questions?", the five names.</div>
+      <div class="say"><p>"Thank you. We are happy to take your questions."</p></div>
+      <p class="note" style="margin-top:8px">Stay on this slide during questions. Whoever presented a part answers its questions.</p></div></div>
+
+    <h3>Likely questions</h3>
+    <details><summary>So QoS 1 is useless?</summary><p>Not useless: it protects against a broker or client crashing or disconnecting, which our runs did not provoke. Against plain packet loss on a working connection, TCP already resends, so QoS 1 bought nothing measurable here and cost about 72 bytes more per message.</p></details>
+    <details><summary>Why did Custom lose messages at 50 Stations?</summary><p>Most likely, and not yet verified: its MQTT subscription is consumed one message at a time, each waiting for its database insert. Messages pile up in the broker's queue, latency grows, and once Mosquitto's per-client queue limit is reached it drops the excess. Its CPU was only half a core, so it was not out of computing power.</p></details>
+    <details><summary>Which one would you choose for a real water utility?</summary><p>For many remote Stations and an operations team, ThingsBoard: device management, users and alarms out of the box. For an existing monitoring team, TIG. Custom only for an edge gateway or special logic, after fixing its MQTT path. In every case MQTT for the Stations.</p></details>
+  </div>
+</section>
+
+<section class="band alt" id="qa">
+  <div class="wrap">
+    <h2>Questions anyone may get</h2>
+    <p>Anyone may be asked these, whatever part they present. Answer briefly, then offer the teammate who presented that topic.</p>
+    <details><summary>How do you know the three Backends really raise the same Alarms?</summary><p>One shared file of Readings with their expected Severity is tested against every Backend's rule, including ThingsBoard's script and Grafana's query. An integration test also plays the three Scenarios against each Backend and checks the Alarms opened.</p></details>
+    <details><summary>How is the Trend slope computed?</summary><p>A least-squares line through the raw Readings of the last 15 minutes, against their timestamps; it only counts when the Readings cover at least 80 % of the window. Simpler methods failed: "last minus first" opened and closed the Alarm seven times in one drift, and without the 80 % rule 20 four-hour nominal runs gave 44 to 172 false Trend Alarms.</p></details>
+    <details><summary>What is the "×60" Acceleration Factor?</summary><p>For demos, Scenarios play 60 times faster, so one real minute stands for an hour of water behaviour. Timestamps stay real; Backends divide the measured slope by the factor. Measurement runs never use it.</p></details>
+    <details><summary>What is an ADR?</summary><p>An Architecture Decision Record: a short document for each decision with a trade-off. We wrote nine, for example how latency is measured (0002) and how ThingsBoard raises Alarms (0008).</p></details>
+    <details><summary>How did five people work in parallel?</summary><p>The contract came first, then feature branches and pull requests reviewed by a teammate, with continuous integration running the linter and 374 unit tests, and integration tests for every Pipeline before any measurement.</p></details>
+    <details><summary>What would you do next?</summary><p>Close the loop with an actuator (an intake valve closed on a Critical turbidity Alarm), fix and re-measure Custom's MQTT path, impair both directions and add TLS, deploy to a real cloud provider, and move Alarm rules to an edge gateway.</p></details>
+    <details><summary>Relational or time-series database: which is better?</summary><p>It depends on the queries. PostgreSQL (Custom, ThingsBoard) answers any query on structured rows; InfluxDB (TIG) makes time-windowed aggregates cheap. Both stored every Reading without loss.</p></details>
+    <details><summary>How does this relate to fog and edge computing?</summary><p>All three Backends are cloud-side. What we measured, latency, bandwidth and the effect of a poor link, are exactly the cloud limits the course says fog and edge address. Custom's small footprint (76 MiB) makes it the candidate for an edge gateway.</p></details>
+  </div>
+</section>
+
+<section class="band" id="words">
+  <div class="wrap">
+    <h2>Words to use</h2>
+    <p>We use one word for each thing, in the talk, the report and the code. Using the same words makes five speakers sound like one team.</p>
+    <dl>
+      <dt>Station</dt><dd>One monitoring point in the water (st-01 … st-50). Not "device" or "node".</dd>
+      <dt>Parameter</dt><dd>Temperature, pH or turbidity. Not "metric".</dd>
+      <dt>Reading</dt><dd>One value of one Parameter at one instant. Not "measurement".</dd>
+      <dt>Telemetry Message</dt><dd>What a Station sends at one instant: its id, seq, ts and three Readings. Not "frame" or "packet".</dd>
+      <dt>Severity</dt><dd>Compliant, Warning or Critical. Not "level" or "status".</dd>
+      <dt>Alarm</dt><dd>An abnormal condition from opening to clearing; Threshold or Trend. Not "alert" (an alert is only the visual notification).</dd>
+      <dt>Scenario</dt><dd>A scripted sequence of water conditions: nominal, turbidity spike, thermal drift and acidification.</dd>
+      <dt>Backend</dt><dd>ThingsBoard, Custom or TIG: the cloud side. Not "server".</dd>
+      <dt>Pipeline</dt><dd>A protocol into a Backend, for example MQTT → ThingsBoard.</dd>
+      <dt>Network Profile</dt><dd>Ideal, 4G or degraded.</dd>
+      <dt>End-to-end Latency</dt><dd>From a Reading's ts to its arrival back at a subscriber.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="band alt" id="talk">
+  <div class="wrap">
+    <h2>During the talk</h2>
+    <div class="grid2">
+      <div class="box"><h3>Running the slides</h3><ul>
+        <li>For the real talk, run the deck from the repository: <code>python3 -m http.server 8765</code> in the project folder, then open <span class="nw">localhost:8765/slides/</span>. It needs no internet.</li>
+        <li>Press <b>F</b> for full screen, the right arrow or space to advance, <b>S</b> to open the speaker notes window (notes name each part, P1 to P5).</li>
+        <li>The online link is for reading and rehearsing; full screen and speaker notes may not open there.</li></ul></div>
+      <div class="box"><h3>Timing and hand-overs</h3><ul>
+        <li>Two minutes each, ten in total. Rehearse with the timer on your sheet; aim to finish at 1:50.</li>
+        <li>End your part with the hand-over line, then step aside: no "thank you, next".</li>
+        <li>Whoever presents the next part takes the clicker at its first slide.</li>
+        <li>Whoever presents P2 presses three times on slide 006 for its list.</li></ul></div>
+      <div class="box"><h3>If something goes wrong</h3><ul>
+        <li>A number slips your mind: say the order ("Custom fastest, then ThingsBoard, then TIG") and move on.</li>
+        <li>Running long: cut the second sentence of each slide; never cut the hand-over.</li>
+        <li>A question outside your part: answer in one line, or hand it to whoever presented that part.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+  const fmt = s => { const a = Math.abs(s); return (s < 0 ? "+" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0"); };
+  for (const t of document.querySelectorAll(".timer")) {
+    const out = t.querySelector("output"), btn = t.querySelector("button"), total = +t.dataset.s;
+    let left = total, id = null;
+    btn.addEventListener("click", () => {
+      if (id) { clearInterval(id); id = null; left = total; out.textContent = fmt(left); out.classList.remove("over"); btn.textContent = "Rehearse"; return; }
+      btn.textContent = "Stop";
+      id = setInterval(() => { left -= 1; out.textContent = fmt(left); out.classList.toggle("over", left < 0); }, 1000);
+    });
+  }
+}
+</script>
+</body>
+</html>
