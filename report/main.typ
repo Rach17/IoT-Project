@@ -11,8 +11,8 @@
     "Adel HADJ ARAB",
     "Abderrahmane RACHEDI",
     "Rayane BELHOUCINE",
-    "Mohamed [LAST NAME]",
-    "Nabil [LAST NAME]",
+    "Mohamed DERRAHI",
+    "Nabil Houssam OUANDELOUS",
   ),
   supervisor: "Imane AMEUR",
   meta: (
