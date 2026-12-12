@@ -20,4 +20,10 @@
 + Eclipse Foundation, _mosquitto.conf_ manual page. https://mosquitto.org/man/mosquitto-conf-5.html
 + S. Hemminger et al., _tc-netem(8)_: network emulator, Linux manual page.
 + FastAPI documentation. https://fastapi.tiangolo.com/
++ Amazon Web Services, _AWS IoT Core Developer Guide_: MQTT, HTTPS, rules and rule actions.
+  https://docs.aws.amazon.com/iot/latest/developerguide/
++ Amazon Web Services, _AWS IoT Core now supports native InfluxDB routing for time-series data_,
+  August 2026. https://aws.amazon.com/about-aws/whats-new/2026/08/aws-iot-core-influxdb/
++ Amazon Web Services, _AWS IoT Events end of support_.
+  https://docs.aws.amazon.com/iotevents/latest/developerguide/iotevents-end-of-support.html
 + M. Nygard, _Documenting Architecture Decisions_, 2011 (the ADR format used in `docs/adr/`).

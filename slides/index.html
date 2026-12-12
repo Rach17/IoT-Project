@@ -222,7 +222,7 @@
     <div class="statement" style="margin-top:60px">5 % packet loss → 0 messages lost</div>
     <div class="small muted" style="margin-top:22px">TCP resends what the network drops: loss becomes latency</div>
   </div>
-  <aside class="notes">P5. Our most surprising result. Under 5 % packet loss, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as latency in the tail, not as missing data. The worst tail is HTTP with a new connection per message: every handshake pays the bad link.</aside>
+  <aside class="notes">P4. Our most surprising result. Under 5 % packet loss, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as latency in the tail, not as missing data. The worst tail is HTTP with a new connection per message: every handshake pays the bad link.</aside>
 </section>
 
 <!-- ============================================================ 15 · BYTES -->
@@ -234,7 +234,7 @@
     </div>
     <div class="fig grow" data-fig="chart-bytes" style="margin-top:12px;display:flex;align-items:flex-end"></div>
   </div>
-  <aside class="notes">P5. The protocol decides the traffic. MQTT QoS 0: about 255 bytes per message. HTTP keep-alive: 700. A new connection each time: 1200 to 1460. On a metered cellular plan at 5 messages per second, that is 110 MB a day against 520.</aside>
+  <aside class="notes">P4. The protocol decides the traffic. MQTT QoS 0: about 255 bytes per message. HTTP keep-alive: 700. A new connection each time: 1200 to 1460. On a metered cellular plan at 5 messages per second, that is 110 MB a day against 520.</aside>
 </section>
 
 <!-- ============================================================ 16 · RESOURCES -->
@@ -266,6 +266,18 @@
     </div>
   </div>
   <aside class="notes">P5. At 50 Stations the platforms keep their latency but burn three to four CPU cores. Our Custom Backend stays fastest over HTTP, but its MQTT consumer handles one message at a time and falls behind: 3.6 seconds median and 4 % lost. The price of writing it ourselves — and the fix is known: batch the inserts.</aside>
+</section>
+
+<!-- ============================================================ 18 · CLOUD -->
+<section class="white" data-background-color="#FFFFFF" data-label="Conclusion · cloud">
+  <div class="frame">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div class="statement accent">Same chain, on AWS IoT Core</div>
+      <div class="small muted">Course 4 · operational view: each local part has a managed service</div>
+    </div>
+    <div class="fig grow" data-fig="cloud" style="display:flex;align-items:center;margin-top:8px"></div>
+  </div>
+  <aside class="notes">P5. Where does the cloud come in? We ran everything locally so every run was repeatable and free, but each part maps to a managed service. We chose AWS IoT Core: it is the broadest IoT cloud, and its broker speaks exactly what we measured, MQTT QoS 0 and 1 and HTTPS. Custom becomes an IoT rule calling Lambda with RDS PostgreSQL; TIG becomes an IoT rule writing to Timestream for InfluxDB, with Managed Grafana; ThingsBoard runs on EKS or as ThingsBoard Cloud. The trade-offs we measured travel with them.</aside>
 </section>
 
 <!-- ============================================================ 17 · VERDICT -->

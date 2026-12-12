@@ -803,6 +803,81 @@ def fig_tig_v(p: Palette) -> Svg:
     )
 
 
+def fig_cloud(p: Palette) -> Svg:
+    """Each part of the local testbed and the AWS service that would take its place."""
+    s = Svg("cloud", 1200, 570, p)
+    lx, lw, ax, aw, h = 250, 390, 760, 420, 62
+    s.text(lx + lw / 2, 30, "Our testbed (local, Docker)", size=17, weight=700, anchor="middle")
+    s.text(ax + aw / 2, 30, "On AWS (managed services)", size=17, weight=700, anchor="middle")
+    rows = [
+        (
+            "1 · Perception",
+            56,
+            "Simulated Stations",
+            "simulator container · no TLS",
+            "Real Stations",
+            "AWS IoT Device SDK · X.509 mutual TLS",
+        ),
+        (
+            "2 · Transport",
+            136,
+            "Mosquitto · HTTP · tc netem",
+            "emulated 4G and degraded uplink",
+            "AWS IoT Core",
+            "MQTT QoS 0/1 · HTTPS · real cellular link",
+        ),
+        (
+            "Custom",
+            246,
+            "FastAPI · PostgreSQL",
+            "WebSocket broadcast · web dashboard",
+            "IoT rule → AWS Lambda",
+            "RDS for PostgreSQL · API Gateway WebSocket",
+        ),
+        (
+            "ThingsBoard",
+            322,
+            "ThingsBoard CE",
+            "rule chain · calculated fields",
+            "ThingsBoard on Amazon EKS",
+            "or ThingsBoard Cloud (SaaS)",
+        ),
+        (
+            "TIG",
+            398,
+            "Telegraf · InfluxDB · Grafana",
+            "1 s batches into InfluxDB 2.7",
+            "IoT rule → InfluxDB action",
+            "Timestream for InfluxDB · Managed Grafana",
+        ),
+        (
+            "Operational view",
+            494,
+            "Docker Compose",
+            "one laptop · one Backend at a time",
+            "Amazon ECS / EKS",
+            "CloudWatch · SNS for Alarm notices",
+        ),
+    ]
+    # processing and application: the layers built three times
+    s.box(10, 214, 1180, 260, r=20, dash=True)
+    s.text(24, 238, "3–4 · Processing + application", size=14, weight=700, fill=p.muted)
+    for label, y, local, local_sub, aws, aws_sub in rows:
+        backend = 246 <= y <= 398
+        s.text(
+            40 if backend else 24,
+            y + h / 2 + 6,
+            label,
+            size=17,
+            weight=700,
+            fill=p.ink if backend else p.text,
+        )
+        s.pill(lx, y, lw, h, local, sub=local_sub, size=17)
+        s.line(lx + lw + 14, y + h / 2, ax - 14, y + h / 2)
+        s.pill(ax, y, aw, h, aws, sub=aws_sub, filled=True, size=17)
+    return s
+
+
 def fig_latency(p: Palette) -> Svg:
     s = Svg("latency", 1150, 370, p)
     lanes = [("Station", 60), ("netem", 130), ("Backend", 200), ("bench subscriber", 270)]
@@ -1081,6 +1156,7 @@ FIGURES: dict[str, Callable[[Palette], Svg]] = {
     "custom-v": fig_custom_v,
     "thingsboard-v": fig_thingsboard_v,
     "tig-v": fig_tig_v,
+    "cloud": fig_cloud,
     "latency": fig_latency,
     "matrix": fig_matrix,
     "chart-latency": chart_latency,

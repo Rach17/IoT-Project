@@ -104,7 +104,7 @@ dt{font-weight:700}dd{margin:0;color:var(--muted)}
     <h1>Presentation guide: who presents what, slide by slide</h1>
     <p style="margin-top:16px;font-size:18px">Our IoT talk is ten minutes in five parts, P1 to P5, two minutes each. This guide lets any member, even one who never saw the code, learn a part and present it. Read the primer once, then the sheet of the part you take.</p>
     <div class="meta">
-      <span class="pill">10 min · 20 slides</span><span class="pill">5 parts × 2 min</span><span class="pill">English</span>
+      <span class="pill">10 min · 21 slides</span><span class="pill">5 parts × 2 min</span><span class="pill">English</span>
       <a class="pill" href="https://claude.ai/artifact/2qbDE5PC7BLHeUi3F3qMv4">Open the slides</a>
     </div>
     <nav class="tape" aria-label="Running order">
@@ -114,10 +114,10 @@ dt{font-weight:700}dd{margin:0;color:var(--muted)}
         <div class="sqs"><span class="sq">005</span><span class="sq">006</span><span class="sq">007</span></div></a>
       <a class="seg" href="#p3"><div class="time">4:00 – 6:00</div><div class="who">P3</div><div class="what">ThingsBoard and Custom</div>
         <div class="sqs"><span class="sq">008</span><span class="sq">009</span><span class="sq">010</span></div></a>
-      <a class="seg" href="#p4"><div class="time">6:00 – 8:00</div><div class="who">P4</div><div class="what">TIG, method, latency</div>
-        <div class="sqs"><span class="sq">011</span><span class="sq">012</span><span class="sq">013</span></div></a>
-      <a class="seg" href="#p5"><div class="time">8:00 – 10:00</div><div class="who">P5</div><div class="what">Results and verdict</div>
-        <div class="sqs"><span class="sq">014</span><span class="sq">015</span><span class="sq">016</span><span class="sq">017</span><span class="sq">018</span><span class="sq">019</span></div></a>
+      <a class="seg" href="#p4"><div class="time">6:00 – 8:00</div><div class="who">P4</div><div class="what">TIG, method, network results</div>
+        <div class="sqs"><span class="sq">011</span><span class="sq">012</span><span class="sq">013</span><span class="sq">014</span><span class="sq">015</span></div></a>
+      <a class="seg" href="#p5"><div class="time">8:00 – 10:00</div><div class="who">P5</div><div class="what">Cost, load, cloud, verdict</div>
+        <div class="sqs"><span class="sq">016</span><span class="sq">017</span><span class="sq">018</span><span class="sq">019</span><span class="sq">020</span></div></a>
     </nav>
     <p class="note" style="margin-top:22px">P1 to P5 are parts, not people. Any member can take any part, and two members can swap parts at any moment, even just before the talk: each sheet is complete on its own, and no hand-over line names anyone. The number on each square is the one shown at the top right of the slide.</p>
   </div>
@@ -143,6 +143,7 @@ dt{font-weight:700}dd{margin:0;color:var(--muted)}
     <h2>The project in 5 minutes</h2>
     <p><b>The assignment.</b> Our course topic is "From IoT device simulation to cloud application", applied to "water-quality monitoring with simulated sensors and a cloud dashboard". It builds on course chapter 3 (IoT architecture and protocols) and chapter 4 (designing an IoT system).</p>
     <p><b>What we did.</b> We simulated water-quality Stations and sent their data to the cloud side, which stores it, shows it on a dashboard and raises Alarms. We built that cloud side <b>three times</b>, in three styles, and measured all three the same way, so the talk is a comparison.</p>
+    <p><b>Where the cloud is.</b> Everything ran on one machine in Docker, so every run was repeatable and free. Each local part maps to a managed cloud service: we chose <b>AWS IoT Core</b> as the entry point, with Lambda, RDS PostgreSQL, Timestream for InfluxDB and Managed Grafana behind it (slide 018, report section 8.3).</p>
     <div class="grid2" style="margin:20px 0">
       <div class="box"><h3>The chain</h3><ol>
         <li><b>Stations</b> (simulated sensors) send a Telemetry Message 5 times per second.</li>
@@ -294,31 +295,39 @@ dt{font-weight:700}dd{margin:0;color:var(--muted)}
 <section class="band sheet alt" id="p4">
   <div class="wrap">
     <div class="shead">
-      <div class="stitle"><span class="badge">P4</span><div><h2 style="margin:0">P4 · TIG, method, latency</h2><div class="sub">Slides 011–013 · 6:00 to 8:00 · report chapters 5–7</div></div></div>
+      <div class="stitle"><span class="badge">P4</span><div><h2 style="margin:0">P4 · TIG, method, network results</h2><div class="sub">Slides 011–015 · 6:00 to 8:00 · report chapters 5–7</div></div></div>
       <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
     </div>
-    <p><b>Your job:</b> present the third Backend, explain how we measured fairly, and give the first result. You are the bridge from "what we built" to "what we found".</p>
+    <p><b>Your job:</b> present the third Backend, explain how we measured fairly, and give the network results: latency, loss and bytes. You are the bridge from "what we built" to "what we found". Five slides: keep the last two short.</p>
     <div class="grid2" style="margin:16px 0 8px">
-      <div class="box"><h3>Remember</h3><ul><li>144 runs: 108 in the matrix (3 × 4 × 3 × 3) + 36 in the load test.</li><li>Latency = arrival at a subscriber − <code>ts</code>, on one clock.</li><li>8 ms / 63 ms / ≈ 600 ms; TIG's 600 is Telegraf's 1 s batching.</li></ul></div>
-      <div class="box"><h3>If asked to define</h3><ul><li><b>Time-series database</b> (InfluxDB): stores values indexed by time; windowed aggregates are cheap.</li><li><b>Flux</b>: InfluxDB's query language, used by Grafana's Alarm rules.</li><li><b>p50 / p95</b>: median; the value 95 % of latencies stay under.</li></ul></div>
+      <div class="box"><h3>Remember</h3><ul><li>144 runs: 108 in the matrix (3 × 4 × 3 × 3) + 36 in the load test.</li><li>Latency = arrival at a subscriber − <code>ts</code>, on one clock.</li><li>8 ms / 63 ms / ≈ 600 ms; TIG's 600 is Telegraf's 1 s batching.</li><li>5 % packet loss → 0 messages lost; MQTT ≈ 255–330 bytes, HTTP 700–1460.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>TCP retransmission</b>: TCP resends a lost segment after a timeout; the data arrives, late.</li><li><b>Time-series database</b> (InfluxDB): stores values indexed by time; windowed aggregates are cheap.</li><li><b>Flux</b>: InfluxDB's query language, used by Grafana's Alarm rules.</li><li><b>p50 / p95</b>: median; the value 95 % of latencies stay under.</li></ul></div>
     </div>
 
-    <div class="slide"><div class="num">011 · 40 s<b>TIG</b><span>pipeline left, Grafana right</span></div><div>
+    <div class="slide"><div class="num">011 · 35 s<b>TIG</b><span>pipeline left, Grafana right</span></div><div>
       <div class="screen">Shows: Station → Mosquitto → Telegraf → InfluxDB → Flux rules → Grafana; the dark Grafana dashboard.</div>
       <div class="say"><p>"TIG is Telegraf, InfluxDB and Grafana, the classic open-source monitoring stack. Telegraf reads MQTT and HTTP and writes into InfluxDB, a time-series database, <b>batching every second</b>. Grafana draws the dashboard and runs the Alarm rules. Grafana cannot read our thresholds file, so a small generator writes its rules from it, and a test fails if they are out of date. Our slope in Flux matches the Python reference to twelve decimals."</p></div></div></div>
 
-    <div class="slide"><div class="num">012 · 40 s<b>144 runs</b><span>blue, matrix</span></div><div>
+    <div class="slide"><div class="num">012 · 30 s<b>144 runs</b><span>blue, matrix</span></div><div>
       <div class="screen">Shows: "144 runs. None by hand." and the matrix of conditions; pills for the four metrics.</div>
       <div class="say"><p>"To compare fairly we ran every combination: 3 Backends, 4 ways to send, 3 networks, 3 repetitions, plus a load test with 10 and 50 Stations: 144 runs from one command. Each run sends 300 messages at 5 per second. <b>Latency</b> is measured on one clock, from the Reading's timestamp to its arrival back at a subscriber, so no clock sync is needed. <b>Loss</b> is what was sent minus what the Backend actually holds. Bytes come from a packet capture, CPU and RAM from Docker."</p></div></div></div>
 
-    <div class="slide"><div class="num">013 · 40 s<b>Latency</b><span>three big numbers + chart</span></div><div>
+    <div class="slide"><div class="num">013 · 25 s<b>Latency</b><span>three big numbers + chart</span></div><div>
       <div class="screen">Shows: 8 ms Custom, 63 ms ThingsBoard, 600 ms TIG; bar chart per Network Profile.</div>
-      <div class="say"><p>"First result. On a good network the Backend is the whole story: <b>8 ms</b> for Custom, <b>63</b> for ThingsBoard, about <b>600</b> for TIG, and that is not slowness: Telegraf waits up to a second to batch. Add 4G and everyone pays about 50 ms more. On the degraded link everyone pays about 200, and the gap between Custom and ThingsBoard shrinks to about 60. On a bad link, the network matters more than the Backend."</p></div>
-      <div class="hand"><b>Hand over:</b> "And what happens to the packets the network loses?"</div></div></div>
+      <div class="say"><p>"First result. On a good network the Backend is the whole story: <b>8 ms</b> for Custom, <b>63</b> for ThingsBoard, about <b>600</b> for TIG, and that is not slowness: Telegraf waits up to a second to batch. Add 4G and everyone pays about 50 ms more; on the degraded link about 200. On a bad link, the network matters more than the Backend."</p></div></div></div>
+
+    <div class="slide"><div class="num">014 · 20 s<b>Loss</b><span>blue, "02" square</span></div><div>
+      <div class="screen">Shows: "5 % packet loss → 0 messages lost".</div>
+      <div class="say"><p>"And the packets the network loses? With 5 % of packets lost, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as <b>latency in the tail</b>, not as missing data. The worst tail is HTTP with a new connection per message."</p></div></div></div>
+
+    <div class="slide"><div class="num">015 · 10 s<b>Bytes</b><span>bar chart</span></div><div>
+      <div class="screen">Shows: "MQTT: up to 5× fewer bytes" and bytes per message per variant.</div>
+      <div class="say"><p>"The protocol decides the traffic: about <b>255 bytes</b> per message with MQTT, 700 to 1460 with HTTP. On a metered cellular plan, 110 MB a day against 520."</p></div>
+      <div class="hand"><b>Hand over:</b> "And what does each Backend cost to run?"</div></div></div>
 
     <h3>Likely questions</h3>
     <details><summary>Is TIG's latency unfair?</summary><p>It is observed differently: Grafana has no push feed, so the bench polls InfluxDB every 100 ms, and the one-second flush is a default setting, not a limit of the stack. We say so in the report.</p></details>
-    <details><summary>Running on one laptop is not the cloud, is it?</summary><p>The same Docker Compose services would run unchanged on a cloud virtual machine. Local runs give repeatable conditions at no cost (ADR 0001); the network is emulated instead of real. Absolute numbers depend on the machine; the comparisons are what we rely on.</p></details>
+    <details><summary>Running on one laptop is not the cloud, is it?</summary><p>Local runs give repeatable conditions at no cost (ADR 0001); the network is emulated instead of real. Every part maps to an AWS service (slide 018: AWS IoT Core, Lambda, Timestream for InfluxDB, Managed Grafana). Absolute numbers depend on the machine; the comparisons are what we rely on.</p></details>
     <details><summary>Three repetitions is not many.</summary><p>Right: they give a mean, not a confidence interval. Differences of a few milliseconds should not be over-read; the differences we present are tens to hundreds of milliseconds.</p></details>
   </div>
 </section>
@@ -327,43 +336,42 @@ dt{font-weight:700}dd{margin:0;color:var(--muted)}
 <section class="band sheet" id="p5">
   <div class="wrap">
     <div class="shead">
-      <div class="stitle"><span class="badge">P5</span><div><h2 style="margin:0">P5 · results and verdict</h2><div class="sub">Slides 014–019 · 8:00 to 10:00 · report chapters 7–8</div></div></div>
+      <div class="stitle"><span class="badge">P5</span><div><h2 style="margin:0">P5 · cost, load, cloud, verdict</h2><div class="sub">Slides 016–020 · 8:00 to 10:00 · report chapters 7–8</div></div></div>
       <div class="timer" data-s="120"><output>2:00</output><button type="button">Rehearse</button></div>
     </div>
-    <p><b>Your job:</b> deliver the remaining results quickly, one number per slide, then close with the verdict and open the questions. Keep each slide short: this part has six.</p>
+    <p><b>Your job:</b> give the cost and the load test, show how the whole chain maps to a real cloud, then close with the verdict and open the questions. The cloud slide answers the topic's word "cloud": give it the most time.</p>
     <div class="grid2" style="margin:16px 0 8px">
-      <div class="box"><h3>Remember</h3><ul><li>5 % packet loss → 0 messages lost: TCP resends, loss becomes latency.</li><li>Bytes: MQTT ≈ 255–330, HTTP 700–1460 per message.</li><li>RAM: 76 MiB vs 1.5 GiB. At 50 Stations Custom over MQTT reaches 3.6 s and 4 % loss.</li></ul></div>
-      <div class="box"><h3>If asked to define</h3><ul><li><b>TCP retransmission</b>: TCP resends a lost segment after a timeout; the data arrives, late.</li><li><b>Load test</b>: 1, 10 and 50 Stations on the ideal network, MQTT QoS 1 and HTTP keep-alive.</li></ul></div>
+      <div class="box"><h3>Remember</h3><ul><li>RAM: 76 MiB (Custom) vs 1.5 GiB (ThingsBoard). At 50 Stations Custom over MQTT reaches 3.6 s and 4 % loss.</li><li>Cloud: <b>AWS IoT Core</b> replaces Mosquitto; its broker speaks MQTT QoS 0/1 and HTTPS, exactly what we measured.</li><li>Custom → IoT rule + Lambda + RDS PostgreSQL; TIG → IoT rule + Timestream for InfluxDB + Managed Grafana; ThingsBoard → EKS or ThingsBoard Cloud.</li></ul></div>
+      <div class="box"><h3>If asked to define</h3><ul><li><b>AWS IoT Core</b>: Amazon's managed MQTT broker and device registry; devices log in with X.509 certificates.</li><li><b>IoT rule</b>: a SQL-like filter in IoT Core that sends each message to another service (Lambda, InfluxDB, a database).</li><li><b>Lambda</b>: a function AWS runs on each event, with no server to manage.</li><li><b>Load test</b>: 1, 10 and 50 Stations on the ideal network, MQTT QoS 1 and HTTP keep-alive.</li></ul></div>
     </div>
-
-    <div class="slide"><div class="num">014 · 25 s<b>Loss</b><span>blue, "02" square</span></div><div>
-      <div class="screen">Shows: "5 % packet loss → 0 messages lost".</div>
-      <div class="say"><p>"Our most surprising result: with 5 % of packets lost, not one message was lost, not even with MQTT QoS 0. Both protocols run over TCP, which resends lost packets, so network loss shows up as <b>latency in the tail</b>, not as missing data. The worst tail is HTTP with a new connection per message, 1.4 to 1.8 seconds at the 95th percentile, because every handshake crosses the bad link."</p></div></div></div>
-
-    <div class="slide"><div class="num">015 · 20 s<b>Bytes</b><span>bar chart</span></div><div>
-      <div class="screen">Shows: "MQTT: up to 5× fewer bytes" and bytes per message per variant.</div>
-      <div class="say"><p>"The protocol decides the traffic. MQTT QoS 0: about 255 bytes per message. HTTP keep-alive: 700. A new connection each time: 1200 to 1460. At 5 messages per second on a metered cellular plan, that is <b>110 MB a day against 520</b>."</p></div></div></div>
 
     <div class="slide"><div class="num">016 · 20 s<b>Resources</b><span>horizontal bars</span></div><div>
       <div class="screen">Shows: "1.5 GiB against 76 MiB", RAM and CPU per Backend.</div>
       <div class="say"><p>"The bill. For one Station, ThingsBoard needs <b>1.5 GiB</b> and a third of a core. TIG needs half a GiB. Our Custom Backend: <b>76 MiB</b> and under 5 % of a core. A platform carries every feature it offers, used or not."</p></div></div></div>
 
-    <div class="slide"><div class="num">017 · 30 s<b>Load test</b><span>two charts, two pills</span></div><div>
+    <div class="slide"><div class="num">017 · 25 s<b>Load test</b><span>two charts, two pills</span></div><div>
       <div class="screen">Shows: "50 Stations, 250 msg/s", 95th-percentile latency and CPU charts.</div>
-      <div class="say"><p>"At 50 Stations, 250 messages per second, the platforms keep their latency but burn <b>three to four CPU cores</b>. Custom stays fastest over HTTP, but its MQTT consumer handles one message at a time and falls behind: <b>3.6 seconds</b> median and 4 % lost. That is the price of writing it ourselves, and the fix is known: insert in batches or add workers."</p></div></div></div>
+      <div class="say"><p>"At 50 Stations, 250 messages per second, the platforms keep their latency but burn <b>three to four CPU cores</b>. Custom's MQTT consumer handles one message at a time and falls behind: <b>3.6 seconds</b> median and 4 % lost. The price of writing it ourselves, and the fix is known: insert in batches."</p></div></div></div>
 
-    <div class="slide"><div class="num">018 · 20 s<b>Verdict</b><span>white, big blue circle</span></div><div>
+    <div class="slide"><div class="num">018 · 45 s<b>Cloud</b><span>white, two columns: testbed → AWS</span></div><div>
+      <div class="screen">Shows: "Same chain, on AWS IoT Core". Left column, our local parts; right column, blue, the AWS service for each: perception, transport, then one row per Backend in a dashed box, then operation.</div>
+      <div class="say"><p>"Where is the cloud? We ran everything on one machine so every run was <b>repeatable and free</b>, but every part maps to a managed service. We chose <b>AWS IoT Core</b>: the broadest IoT cloud, and its broker speaks exactly what we measured, MQTT QoS 0 and 1, and HTTPS. It replaces Mosquitto, and a real 4G link replaces netem. Custom becomes an IoT rule calling a Lambda function, with RDS PostgreSQL. TIG becomes an IoT rule writing into Timestream for InfluxDB, with Managed Grafana. ThingsBoard runs on Kubernetes or as ThingsBoard Cloud. Our contract stays the same, and so do our conclusions."</p></div>
+      <p class="note" style="margin-top:8px">Point at the rows from top to bottom while speaking: it follows the course's layer model.</p></div></div>
+
+    <div class="slide"><div class="num">019 · 25 s<b>Verdict</b><span>white, big blue circle</span></div><div>
       <div class="screen">Shows: "No stack wins everywhere." and three circles with each Backend's strength and cost.</div>
       <div class="say"><p>"So which one? <b>No stack wins everywhere.</b> ThingsBoard if you want devices, users and alarms out of the box and can pay in memory. TIG if dashboards come first and a second of delay does not matter. Custom for tight latency or small hardware, if you accept building every piece. And on any of them: send with MQTT over one connection."</p></div></div></div>
 
-    <div class="slide"><div class="num">019 · 5 s<b>Thanks</b><span>dark, names</span></div><div>
+    <div class="slide"><div class="num">020 · 5 s<b>Thanks</b><span>dark, names</span></div><div>
       <div class="screen">Shows: "Thanks", "Questions?", the five names.</div>
       <div class="say"><p>"Thank you. We are happy to take your questions."</p></div>
       <p class="note" style="margin-top:8px">Stay on this slide during questions. Whoever presented a part answers its questions.</p></div></div>
 
     <h3>Likely questions</h3>
-    <details><summary>So QoS 1 is useless?</summary><p>Not useless: it protects against a broker or client crashing or disconnecting, which our runs did not provoke. Against plain packet loss on a working connection, TCP already resends, so QoS 1 bought nothing measurable here and cost about 72 bytes more per message.</p></details>
-    <details><summary>Why did Custom lose messages at 50 Stations?</summary><p>Most likely, and not yet verified: its MQTT subscription is consumed one message at a time, each waiting for its database insert. Messages pile up in the broker's queue, latency grows, and once Mosquitto's per-client queue limit is reached it drops the excess. Its CPU was only half a core, so it was not out of computing power.</p></details>
+    <details><summary>Why AWS and not Azure or Google?</summary><p>AWS IoT Core is the broadest IoT offer, and its broker accepts exactly our protocol matrix (MQTT QoS 0/1, HTTPS). Azure IoT Hub is a close second, stronger for AMQP and edge devices. Google retired Cloud IoT Core in 2023, and Microsoft stopped new Azure IoT Central applications in September 2026 (retired in 2029).</p></details>
+    <details><summary>Why did you not deploy it on AWS?</summary><p>For a fair comparison every run needed the same conditions, repeatable and free (ADR 0001). A real cloud adds a network we cannot control and a bill. The mapping shows nothing in our design ties it to one machine; deploying is our first future work.</p></details>
+    <details><summary>Would the results change on AWS?</summary><p>The Backend part of the latency and the bytes per message stay. A real cellular link and TLS add their own delay and some bytes; TCP still turns packet loss into delay. The cost becomes a monthly bill per message and per hour instead of RAM.</p></details>
+    <details><summary>Why did Custom lose messages at 50 Stations?</summary><p>Most likely, and not yet verified: its MQTT subscription is consumed one message at a time, each waiting for its database insert. Messages pile up in the broker's queue, and once Mosquitto's per-client queue limit is reached it drops the excess. Its CPU was only half a core, so it was not out of computing power.</p></details>
     <details><summary>Which one would you choose for a real water utility?</summary><p>For many remote Stations and an operations team, ThingsBoard: device management, users and alarms out of the box. For an existing monitoring team, TIG. Custom only for an edge gateway or special logic, after fixing its MQTT path. In every case MQTT for the Stations.</p></details>
   </div>
 </section>
@@ -377,7 +385,7 @@ dt{font-weight:700}dd{margin:0;color:var(--muted)}
     <details><summary>What is the "×60" Acceleration Factor?</summary><p>For demos, Scenarios play 60 times faster, so one real minute stands for an hour of water behaviour. Timestamps stay real; Backends divide the measured slope by the factor. Measurement runs never use it.</p></details>
     <details><summary>What is an ADR?</summary><p>An Architecture Decision Record: a short document for each decision with a trade-off. We wrote nine, for example how latency is measured (0002) and how ThingsBoard raises Alarms (0008).</p></details>
     <details><summary>How did five people work in parallel?</summary><p>The contract came first, then feature branches and pull requests reviewed by a teammate, with continuous integration running the linter and 374 unit tests, and integration tests for every Pipeline before any measurement.</p></details>
-    <details><summary>What would you do next?</summary><p>Close the loop with an actuator (an intake valve closed on a Critical turbidity Alarm), fix and re-measure Custom's MQTT path, impair both directions and add TLS, deploy to a real cloud provider, and move Alarm rules to an edge gateway.</p></details>
+    <details><summary>What would you do next?</summary><p>Close the loop with an actuator (an intake valve closed on a Critical turbidity Alarm), fix and re-measure Custom's MQTT path, impair both directions and add TLS, deploy on AWS following the mapping of slide 018, and move Alarm rules to an edge gateway.</p></details>
     <details><summary>Relational or time-series database: which is better?</summary><p>It depends on the queries. PostgreSQL (Custom, ThingsBoard) answers any query on structured rows; InfluxDB (TIG) makes time-windowed aggregates cheap. Both stored every Reading without loss.</p></details>
     <details><summary>How does this relate to fog and edge computing?</summary><p>All three Backends are cloud-side. What we measured, latency, bandwidth and the effect of a poor link, are exactly the cloud limits the course says fog and edge address. Custom's small footprint (76 MiB) makes it the candidate for an edge gateway.</p></details>
   </div>

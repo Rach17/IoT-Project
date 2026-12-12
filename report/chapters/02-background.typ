@@ -34,8 +34,8 @@ and its limits: *latency, bandwidth, dependence on connectivity and cost*. Fog a
 move part of the processing closer to the things to answer those limits. Our three Backends are
 all cloud-side designs; what we measure, latency, bytes on the wire and the effect of a poor
 link, are exactly the limits the course names. Running them on one machine is a stand-in for a
-cloud deployment: a managed virtual machine or container service would host the same Compose
-services unchanged, but we did not deploy to one.
+cloud deployment. @sec-aws maps every local part to its AWS service, AWS IoT Core first, but we
+did not deploy to it.
 
 == Application protocols: MQTT and HTTP
 
@@ -104,7 +104,7 @@ development. @tab-steps shows where each step is in this project.
     [5], [Service specification], [MQTT topics, REST paths, the WebSocket feed],
     [6], [IoT components], [@fig-components],
     [7], [Functional view], [@fig-chain and the three Backend pipelines],
-    [8], [Operational view], [Pinned images, Compose profiles, one Backend at a time],
+    [8], [Operational view], [Compose profiles locally; AWS IoT Core and managed services (@sec-aws)],
     [9], [Integration], [Integration tests per Pipeline, run before any measurement],
     [10], [Application development], [Three dashboards and the bench],
   ),
