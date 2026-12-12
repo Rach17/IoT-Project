@@ -1,0 +1,3 @@
+[build]
+  command = "rm -rf _site && mkdir -p _site/guide && cp -r slides/* _site/ && cp docs/presentation-guide.html _site/guide/index.html"
+  publish = "_site"

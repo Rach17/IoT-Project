@@ -15,3 +15,6 @@ runs/
 
 # Local environment overrides (the committed .env holds shared defaults only)
 .env.local
+
+# Netlify build output
+_site/
